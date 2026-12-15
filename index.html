@@ -1,0 +1,2478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jeopardy</title>
+<meta name="claude:search" content="A Jeopardy-style quiz game board for parties and classrooms. Build two rounds of categories with clues, images and audio, add teams, then play on a big screen and award or deduct points, with Daily Doubles, a double-value second round and Final Jeopardy. Looks like the classic blue TV game board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Explicit colors keep the board independent of host themes. No network assets. */
+:root {
+  color-scheme: dark;
+  --page: #0b1128;
+  --panel: #131d39;
+  --line: #2b3759;
+  --muted: #a1accb;
+  --gold: #ffcf54;
+  --blue: #101eb3;
+  --white: #f7f8ff;
+  --green: #97edba;
+  --red: #ff9eaa;
+  --heading: Impact,'Arial Narrow',sans-serif;
+  --ui: Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,body {
+  height: 100%;
+  margin: 0;
+  max-width: 100%;
+  background: #0b1128;
+  color: #f7f8ff;
+  font-family: var(--ui);
+}
+body {
+  overflow-x: hidden;
+}
+button,input,textarea,select {
+  font: inherit;
+  font-size: 16px;
+}
+button,a,input,textarea,select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #1a2647;
+  color: var(--white);
+  padding: 10px 16px;
+  font-weight: 650;
+}
+button:hover {
+  background: #26365e;
+}
+button:disabled {
+  opacity: .42;
+  cursor: default;
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #171a2a;
+}
+.primary:hover {
+  background: #ffe093;
+}
+.ghost {
+  background: transparent;
+}
+.danger {
+  color: var(--red);
+}
+.correct {
+  background: #163d34;
+  border-color: #2d6954;
+  color: var(--green);
+}
+.wrong {
+  background: #402334;
+  border-color: #714050;
+  color: #ffb1ba;
+}
+.small {
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 750;
+  color: var(--gold);
+}
+h1,h2,h3,p {
+  margin-top: 0;
+}
+h1,h2,.display {
+  font-family: var(--heading);
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+h1 {
+  font-size: clamp(34px,4vw,56px);
+  margin-bottom: 8px;
+}
+h2 {
+  font-size: 32px;
+}
+h3 {
+  font-size: 17px;
+}
+p {
+  line-height: 1.55;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.spread {
+  justify-content: space-between;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.hidden,[hidden] {
+  display: none!important;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  background: #263451;
+  color: #d7e0fa;
+  text-transform: uppercase;
+}
+.badge.gold {
+  background: #453c26;
+  color: var(--gold);
+}
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+input,textarea,select {
+  min-height: 44px;
+  border: 1px solid #425173;
+  border-radius: 7px;
+  background: #0d1731;
+  color: var(--white);
+  padding: 11px 12px;
+  min-width: 0;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.5;
+}
+input[type=checkbox] {
+  width: 22px;
+  min-height: 22px;
+  accent-color: #e6b747;
+}
+input[type=file] {
+  font-size: 16px;
+  max-width: 100%;
+}
+input[type=range] {
+  padding: 0;
+  accent-color: var(--gold);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.notice {
+  padding: 12px 20px;
+  background: #4a3421;
+  color: #ffe1a0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.notice:empty {
+  display: none;
+}
+.topbar {
+  padding: 18px clamp(16px,3vw,48px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #101831;
+}
+.brand {
+  font-family: var(--heading);
+  font-size: 29px;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+.brand span {
+  color: white;
+}
+.topmeta {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-left: 20px;
+}
+.save {
+  font-size: 12px;
+  color: var(--green);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.save:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+main {
+  min-width: 0;
+}
+.editor {
+  max-width: 1600px;
+  margin: auto;
+  padding: 34px clamp(16px,3vw,48px) 36px;
+}
+.hero {
+  margin-bottom: 30px;
+  gap: 24px;
+}
+.title-input {
+  font-family: var(--heading);
+  font-weight: 400;
+  letter-spacing: .7px;
+  font-size: clamp(30px,3.8vw,48px);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 0;
+  max-width: 760px;
+  min-height: 60px;
+}
+.title-input:hover,.title-input:focus {
+  border-bottom-color: #536383;
+}
+.hero-copy {
+  flex: 1;
+  min-width: 220px;
+}
+.hero-copy p {
+  font-size: 14px;
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+  overflow-x: auto;
+  padding-bottom: 0;
+}
+.tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+  color: var(--muted);
+  padding: 14px 18px;
+}
+.tab.active {
+  border-bottom-color: var(--gold);
+  color: var(--gold);
+  background: #192340;
+}
+.sectionbar {
+  margin-bottom: 18px;
+}
+.sectionbar h2 {
+  font-family: var(--ui);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0;
+}
+.sectionbar p {
+  font-size: 13px;
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+.grid-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 10px;
+  overscroll-behavior-x: contain;
+}
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols),minmax(145px,1fr));
+  min-width: calc(var(--cols)*160px);
+  gap: 10px;
+}
+.category-editor {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  background: #1b284b;
+  padding: 7px;
+  border-radius: 8px;
+}
+.category-editor input {
+  font-size: 16px;
+  text-align: center;
+  font-weight: 800;
+  text-transform: uppercase;
+  border: 0;
+  background: transparent;
+  padding: 8px 3px;
+}
+.category-editor button {
+  padding: 4px;
+  min-width: 44px;
+  flex-shrink: 0;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: #a6b0cb;
+}
+.clue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background: #f4f5fb;
+  border: 0;
+  border-radius: 7px;
+  padding: 13px 14px;
+  min-height: 125px;
+  color: #152246;
+  position: relative;
+  overflow: hidden;
+}
+.clue-card:hover {
+  background: white;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.card-value {
+  font-family: var(--heading);
+  font-size: 25px;
+  line-height: 1;
+  color: #9a6b18;
+  letter-spacing: .6px;
+}
+.card-text {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 10px 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-meta {
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: #5a6680;
+  margin-top: auto;
+  min-height: 12px;
+}
+.card-meta b {
+  color: #8e5e0e;
+}
+.empty .card-text {
+  color: #81899d;
+}
+.editor-footer {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.editor-footer p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.key {
+  border: 1px solid #435170;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.team-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--team);
+}
+.form-card {
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 950px;
+}
+.team-row {
+  display: grid;
+  grid-template-columns: 1fr 170px auto;
+  gap: 12px;
+  align-items: end;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.swatches {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.swatch {
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 3px solid transparent;
+}
+.swatch.selected {
+  border-color: white;
+}
+.colors-label {
+  font-size: 12px;
+  margin: 12px 0 6px;
+  color: var(--muted);
+}
+/* Play board */
+.play-shell {
+  height: calc(100dvh - var(--notice-height,0px));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #050717;
+}
+.play-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  flex-wrap: wrap;
+}
+.play-title {
+  font-size: 15px;
+  max-width: 48vw;
+  overflow-wrap: anywhere;
+  margin: 0 0 4px;
+}
+.round-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.board-wrap {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 16px;
+  overscroll-behavior: contain;
+}
+.board {
+  height: 100%;
+  min-height: 470px;
+  min-width: calc(var(--cols)*125px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows: 1.05fr repeat(5,1fr);
+  gap: 7px;
+  background: #050717;
+}
+.board-category {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #101d99;
+  padding: 12px 8px;
+  color: white;
+  font-family: var(--heading);
+  text-transform: uppercase;
+  font-size: clamp(18px,2.1vw,39px);
+  line-height: 1.1;
+  letter-spacing: .7px;
+  text-shadow: 2px 3px #050b45;
+  overflow-wrap: anywhere;
+}
+.board-cell {
+  background: #101eb3;
+  border: 0;
+  border-radius: 0;
+  color: #ffcf54;
+  font-family: var(--heading);
+  font-size: clamp(34px,4.8vw,90px);
+  font-weight: 400;
+  line-height: 1;
+  text-shadow: 2px 3px #080c49;
+  position: relative;
+  padding: 0;
+}
+.board-cell:hover {
+  background: #2636d0;
+}
+.board-cell.used {
+  background: #0c155e;
+  color: transparent;
+  text-shadow: none;
+}
+.board-cell.used:disabled {
+  opacity: 1;
+}
+.scoreboard {
+  display: flex;
+  gap: 10px;
+  background: #10162b;
+  border-top: 1px solid #364062;
+  padding: 12px 18px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 31;
+}
+.team-score {
+  flex: 1;
+  min-width: 140px;
+  border-top: 3px solid var(--team);
+  background: #1b2440;
+  padding: 8px 10px;
+  border-radius: 5px;
+  text-align: center;
+  position: relative;
+}
+.team-score.leader {
+  background: #27304b;
+  box-shadow: inset 0 0 0 1px #7f7139;
+}
+.team-name {
+  font-size: 12px;
+  font-weight: 750;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-button {
+  font-family: var(--heading);
+  font-size: clamp(25px,2.8vw,48px);
+  letter-spacing: 1px;
+  line-height: 1;
+  padding: 3px 9px;
+  border: 0;
+  background: transparent;
+  display: block;
+  width: 100%;
+  color: white;
+  white-space: nowrap;
+}
+.negative {
+  color: #ff9ca6!important;
+}
+.crown {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-left: 5px;
+}
+.play-help {
+  font-size: 11px;
+  color: #99a5c4;
+  margin: 0 20px 10px;
+}
+.round-screen {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: #101b91;
+}
+.round-screen>div {
+  max-width: 1000px;
+  width: 100%;
+}
+.round-screen h1 {
+  font-size: clamp(52px,8vw,130px);
+  color: var(--gold);
+}
+.round-screen .sub {
+  font-family: Georgia,serif;
+  font-size: clamp(20px,3vw,36px);
+  text-transform: uppercase;
+}
+.standing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  border-bottom: 1px solid #6876d0;
+  font-size: 20px;
+  gap: 15px;
+}
+.standing:first-child {
+  color: var(--gold);
+}
+.standings {
+  max-width: 640px;
+  margin: 30px auto;
+}
+.final-wagers {
+  max-width: 650px;
+  margin: 24px auto;
+  text-align: left;
+}
+.wager-line {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.final-text {
+  font-family: Georgia,serif;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  font-size: clamp(24px,3.5vw,58px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.final-answer {
+  color: var(--gold);
+  font-family: Georgia,serif;
+  font-size: clamp(21px,2.6vw,40px);
+  margin: 24px 0;
+  white-space: pre-wrap;
+}
+.timer-wrap {
+  max-width: 620px;
+  margin: 20px auto;
+}
+.timer-bar {
+  height: 8px;
+  background: #080e55;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.timer-fill {
+  height: 100%;
+  background: var(--gold);
+  width: 100%;
+}
+.final-scores {
+  display: grid;
+  gap: 10px;
+  margin: 20px auto;
+  max-width: 680px;
+}
+.final-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 12px;
+  background: #0d176c;
+  border: 1px solid #4f62bc;
+  border-radius: 8px;
+}
+.final-team span {
+  overflow-wrap: anywhere;
+}
+/* Dialogs, clue overlay and media */
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #030716c9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+.modal {
+  background: #151f3b;
+  border: 1px solid #405072;
+  border-radius: 16px;
+  max-width: 760px;
+  width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 28px;
+  box-shadow: 0 25px 100px #0007;
+}
+.modal-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.modal-head h2 {
+  margin-bottom: 6px;
+}
+.modal-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.modal-close {
+  padding: 8px 15px;
+}
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.side-layer {
+  justify-content: flex-end;
+  padding: 0;
+}
+.side-layer .modal {
+  border-radius: 16px 0 0 16px;
+  max-width: 580px;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 28px;
+}
+.media-editor {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 0;
+}
+.media-editor img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background: #0a1026;
+  margin: 12px 0;
+}
+.media-editor audio {
+  max-width: 100%;
+  width: 100%;
+  margin: 12px 0;
+}
+.file-name {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+.warning {
+  color: #ffcc84;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.library-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.library-row strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.library-row .row {
+  margin-top: 12px;
+}
+.library-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  bottom: var(--score-height,110px);
+  z-index: 30;
+  background: #101b9b;
+  display: flex;
+  flex-direction: column;
+  animation: zoom-in .18s ease-out;
+  overflow: auto;
+}
+.overlay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+}
+.overlay-top .badge {
+  background: #080f60;
+  color: #ffdb73;
+  max-width: 70%;
+  overflow-wrap: anywhere;
+}
+.overlay-content {
+  flex: 1;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 40px;
+  text-align: center;
+  gap: 18px;
+}
+.clue-text {
+  font-family: 'Libre Baskerville',Georgia,serif;
+  font-size: clamp(24px,3.4vw,63px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: uppercase;
+  max-width: 1300px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 2px 3px #080e50;
+}
+.clue-image {
+  width: 100%;
+  max-width: 850px;
+  max-height: 32dvh;
+  object-fit: contain;
+}
+.answer {
+  color: #ffe28c;
+  font-size: clamp(20px,2.3vw,40px);
+  font-family: Georgia,serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.overlay-actions {
+  padding: 16px 22px;
+  background: #080f61;
+  display: grid;
+  gap: 13px;
+}
+.scoring {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.scoring-team {
+  padding: 8px 10px;
+  border: 1px solid #4655a3;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scoring-team>span {
+  font-size: 13px;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.audio-wrap {
+  width: 100%;
+  max-width: 660px;
+  padding: 12px 14px;
+  background: #080f63;
+  border: 1px solid #4558b2;
+  border-radius: 9px;
+  text-align: left;
+}
+.audio-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.audio-controls input {
+  flex: 1;
+  width: auto;
+  min-width: 30px;
+}
+.audio-time {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dd-form {
+  max-width: 500px;
+  width: 100%;
+  text-align: left;
+  background: #0a1268;
+  border: 1px solid #5765bb;
+  padding: 24px;
+  border-radius: 12px;
+}
+.dd-title {
+  font-family: var(--heading);
+  color: var(--gold);
+  font-size: clamp(50px,7vw,100px);
+  line-height: 1;
+  margin-bottom: 26px;
+  letter-spacing: 1px;
+}
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: #fbda83;
+  color: #191c2c;
+  padding: 13px 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  box-shadow: 0 8px 35px #0008;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.inline-error {
+  min-height: 18px;
+  color: #ffb2b8;
+  font-size: 13px;
+}
+.loading {
+  padding: 80px;
+  text-align: center;
+}
+.score-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.help-copy {
+  font-size: 14px;
+  color: #c0c9df;
+}
+.help-copy p {
+  margin-bottom: 18px;
+}
+@keyframes zoom-in {
+  from {
+    transform: scale(.97);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation: none!important;
+    transition: none!important;
+    scroll-behavior: auto!important;
+  }
+}
+@media(min-width:1600px) {
+  .clue-card {
+    min-height: 145px;
+  }
+  .card-text {
+    font-size: 14px;
+  }
+}
+@media(max-width:700px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+  .topmeta {
+    display: none;
+  }
+  .topbar .row {
+    gap: 7px;
+  }
+  .topbar button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .editor {
+    padding-top: 23px;
+  }
+  .hero {
+    margin-bottom: 22px;
+  }
+  .hero>.row {
+    width: 100%;
+  }
+  .hero .primary {
+    flex: 1;
+  }
+  .tab {
+    padding: 13px 12px;
+    font-size: 14px;
+  }
+  .sectionbar {
+    align-items: flex-start;
+  }
+  .edit-grid {
+    gap: 8px;
+  }
+  .team-row {
+    grid-template-columns: 1fr auto;
+  }
+  .team-row label:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .modal {
+    padding: 20px;
+  }
+  .modal-layer {
+    padding: 12px;
+  }
+  .side-layer {
+    padding: 0;
+  }
+  .side-layer .modal {
+    border-radius: 0;
+    padding: 20px;
+  }
+  .play-header {
+    padding: 12px;
+  }
+  .play-title {
+    max-width: 85vw;
+  }
+  .play-header .row {
+    gap: 6px;
+  }
+  .play-header button,.play-header select {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .play-header select {
+    font-size: 16px;
+  }
+  .board-wrap {
+    padding: 0 8px 8px;
+  }
+  .board {
+    gap: 5px;
+  }
+  .scoreboard {
+    padding: 8px;
+    gap: 7px;
+  }
+  .team-score {
+    min-width: 120px;
+  }
+  .overlay-top {
+    padding: 10px;
+  }
+  .overlay-content {
+    padding: 15px 20px;
+    gap: 14px;
+  }
+  .overlay-actions {
+    padding: 12px;
+  }
+  .scoring-team {
+    padding: 7px;
+    gap: 6px;
+  }
+  .scoring-team button {
+    padding: 8px;
+  }
+  .audio-controls {
+    flex-wrap: wrap;
+  }
+  .audio-controls input {
+    min-width: 75px;
+  }
+  .audio-time {
+    display: none;
+  }
+  .final-team {
+    flex-wrap: wrap;
+  }
+  .wager-line {
+    grid-template-columns: 1fr 110px;
+  }
+  .play-shell {
+    min-height: 0;
+  }
+  .overlay {
+    bottom: var(--score-height,100px);
+  }
+  .editor-footer {
+    gap: 18px;
+  }
+  .score-form {
+    grid-template-columns: 1fr;
+  }
+  .wide {
+    grid-column: auto;
+  }
+}
+</style>
+</head>
+<body>
+<div id="storageNotice" class="notice" role="status"></div>
+<div id="downloadNotice" class="notice" role="status"></div>
+<div id="app"><div class="loading">Setting the board…</div></div>
+<div id="clueRoot"></div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+<script>
+(() => {
+  'use strict';
+
+  // ===== Utilities and application state =====
+  const $ = (s, root = document) => root.querySelector(s);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+  const uid = () => 'j_' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const num = value => Number.isSafeInteger(Number(value)) ? Number(value) : 0;
+  const fmt = value => Number(value).toLocaleString('en-US');
+  const palette = ['#7cbaff', '#f8c962', '#e69aca', '#8be0b2', '#bfafff', '#ffab7b', '#8ddbe5', '#ec9b9f', '#c4d78e', '#c5cce4'];
+  const labels = ['Jeopardy!', 'Double Jeopardy!', 'Final Jeopardy!', 'Final standings'];
+  let game,
+    mode = 'editor',
+    tab = 0,
+    saveTimer,
+    toastTimer,
+    modalCleanup,
+    lastFocus,
+    overlayCleanup,
+    timerInterval;
+  let editorContext = null,
+    modalToken = 0,
+    rendering = 0,
+    saveRevision = 0;
+  const app = $('#app'),
+    modalRoot = $('#modalRoot'),
+    clueRoot = $('#clueRoot');
+  function toast(message) {
+    $('#toast').textContent = message;
+    $('#toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('#toast').hidden = true, 3300);
+  }
+  function announceError(error) {
+    toast(error?.message || 'Something went wrong. Please try again.');
+  }
+  function on(parent, event, selector, handler) {
+    parent.addEventListener(event, e => {
+      const target = e.target.closest(selector);
+      if (target && parent.contains(target)) {
+        Promise.resolve(handler(e, target)).catch(announceError);
+      }
+    });
+  }
+  function button(text, action, cls = '', attrs = '') {
+    return `<button type="button" class="${cls}" data-action="${action}" ${attrs}>${text}</button>`;
+  }
+  function mediaRefs(g) {
+    return [...g.rounds.flatMap(r => r.categories.flatMap(c => c.clues)), g.final].flatMap(c => [c.imageId, c.audioId]).filter(Boolean);
+  }
+  function setSaved(text) {
+    document.querySelectorAll('.save').forEach(el => el.textContent = text);
+  }
+  // ===== Storage: mirrored in memory; every IndexedDB operation is guarded =====
+  const storage = {
+    db: null,
+    memory: false,
+    games: new Map(),
+    media: new Map(),
+    fallback() {
+      this.memory = true;
+      try {
+        this.db?.close();
+      } catch {}
+      this.db = null;
+      $('#storageNotice').textContent = 'Temporary session: browser storage is unavailable. Nothing will be saved after this page closes. Export your game to keep a copy.';
+      setSaved('In memory');
+    },
+    async init() {
+      try {
+        if (!globalThis.indexedDB) throw Error('Storage unavailable');
+        this.db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open('jeopardy-party-v1', 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            db.createObjectStore('games', {
+              keyPath: 'id'
+            });
+            db.createObjectStore('media', {
+              keyPath: 'id'
+            });
+          };
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(Error('Storage blocked'));
+          request.onsuccess = () => resolve(request.result);
+          setTimeout(() => reject(Error('Storage timed out')), 3500);
+        });
+        this.db.onversionchange = () => this.fallback();
+        for (const name of ['games', 'media']) {
+          const values = await this.request(name, 'readonly', store => store.getAll());
+          values.forEach(value => this[name].set(value.id, value));
+        }
+      } catch {
+        this.fallback();
+      }
+    },
+    async request(name, mode, operation) {
+      try {
+        return await new Promise((resolve, reject) => {
+          const tx = this.db.transaction(name, mode);
+          const req = operation(tx.objectStore(name));
+          let result;
+          req.onsuccess = () => {
+            result = req.result;
+          };
+          req.onerror = () => reject(req.error);
+          tx.oncomplete = () => resolve(result);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || Error('Storage write aborted'));
+        });
+      } catch (error) {
+        throw error;
+      }
+    },
+    async put(name, value) {
+      this[name].set(value.id, value);
+      if (this.memory) return;
+      try {
+        await this.request(name, 'readwrite', store => store.put(value));
+      } catch {
+        this.fallback();
+      }
+    },
+    async remove(name, id) {
+      this[name].delete(id);
+      if (this.memory) return;
+      try {
+        await this.request(name, 'readwrite', store => store.delete(id));
+      } catch {
+        this.fallback();
+      }
+    }
+  };
+  function changed() {
+    if (!game) return;
+    game.updatedAt = Date.now();
+    setSaved(storage.memory ? 'In memory' : 'Saving…');
+    clearTimeout(saveTimer);
+    const revision = ++saveRevision;
+    saveTimer = setTimeout(() => persist(revision), 400);
+  }
+  async function persist(revision = saveRevision) {
+    clearTimeout(saveTimer);
+    if (!game) return;
+    await storage.put('games', clone(game));
+    if (revision === saveRevision) setSaved(storage.memory ? 'In memory' : 'Saved');
+  }
+  window.addEventListener('pagehide', () => {
+    if (game) {
+      clearTimeout(saveTimer);
+      storage.put('games', clone(game)).catch(() => {});
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game) persist().catch(() => {});
+  });
+  async function collectMedia() {
+    const used = new Set([...storage.games.values()].flatMap(mediaRefs));
+    for (const id of storage.media.keys()) if (!used.has(id)) await storage.remove('media', id);
+  }
+  // ===== Versioned plain JSON model and built-in trivia =====
+  const blankClue = () => ({
+    text: '',
+    answer: '',
+    imageId: null,
+    audioId: null,
+    dailyDouble: false,
+    used: false
+  });
+  const category = (name = 'New category') => ({
+    name,
+    clues: Array.from({
+      length: 5
+    }, blankClue)
+  });
+  function newGame(title = 'Untitled game') {
+    return {
+      id: uid(),
+      schema: 1,
+      title,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      rounds: [{
+        name: 'Jeopardy!',
+        multiplier: 1,
+        categories: Array.from({
+          length: 6
+        }, (_, i) => category('Category ' + (i + 1)))
+      }, {
+        name: 'Double Jeopardy!',
+        multiplier: 2,
+        categories: Array.from({
+          length: 6
+        }, (_, i) => category('Category ' + (i + 1)))
+      }],
+      final: {
+        category: '',
+        text: '',
+        answer: '',
+        imageId: null,
+        audioId: null
+      },
+      teams: [{
+        id: uid(),
+        name: 'Team Blue',
+        color: palette[0],
+        score: 0
+      }, {
+        id: uid(),
+        name: 'Team Gold',
+        color: palette[1],
+        score: 0
+      }],
+      state: {
+        round: 0,
+        history: []
+      }
+    };
+  }
+  function sampleGame() {
+    const g = newGame('The Big Trivia Night');
+    g.sample = true;
+    const trivia = [[['AROUND THE WORLD', [['The Eiffel Tower stands in this French capital.', 'What is Paris?'], ['This country is home to the cities of Sydney and Melbourne.', 'What is Australia?'], ['The Nile flows north through this country before reaching the Mediterranean.', 'What is Egypt?'], ['Mount Fuji is on this Japanese island, also home to Tokyo.', 'What is Honshu?'], ['This landlocked country lies between France and Spain in the Pyrenees.', 'What is Andorra?']]], ['SCIENCE CLASS', [['H₂O is the chemical formula for this everyday liquid.', 'What is water?'], ['This force keeps the planets in orbit around the Sun.', 'What is gravity?'], ['Plants absorb this gas from the air during photosynthesis.', 'What is carbon dioxide?'], ['This organ pumps blood throughout the human body.', 'What is the heart?'], ['The chemical symbol Au represents this precious metal.', 'What is gold?']]], ['ON THE MENU', [['Guacamole gets its green color from this fruit.', 'What is an avocado?'], ['Traditional sushi rice is seasoned with this sour liquid.', 'What is vinegar (rice vinegar)?'], ['This Italian dessert literally means “pick me up.”', 'What is tiramisu?'], ['Saffron comes from the stigmas of this type of flower.', 'What is a crocus?'], ['This French cooking term means preparing and arranging ingredients before cooking.', 'What is mise en place?']]], ['PAGE TURNERS', [['This boy wizard attends Hogwarts and has a lightning-shaped scar.', 'Who is Harry Potter?'], ['Bilbo Baggins is the title character of this J. R. R. Tolkien novel.', 'What is The Hobbit?'], ['She wrote Pride and Prejudice.', 'Who is Jane Austen?'], ['In George Orwell’s novel, Big Brother watches over the citizens of Oceania. Name the novel.', 'What is Nineteen Eighty-Four (1984)?'], ['This Colombian author wrote One Hundred Years of Solitude.', 'Who is Gabriel García Márquez?']]], ['SCREEN TIME', [['This animated lion prince is the son of Mufasa.', 'Who is Simba?'], ['“May the Force be with you” is a famous line from this film franchise.', 'What is Star Wars?'], ['In The Wizard of Oz, Dorothy follows a road made of these colorful bricks.', 'What are yellow bricks?'], ['This director made Jaws, E.T. and Jurassic Park.', 'Who is Steven Spielberg?'], ['This 2001 Japanese animated film follows Chihiro into a world of spirits.', 'What is Spirited Away?']]], ['WILD THINGS', [['This tall African mammal is famous for its long neck.', 'What is a giraffe?'], ['A group of these big cats is called a pride.', 'What are lions?'], ['This egg-laying Australian mammal has a duck-like bill.', 'What is a platypus?'], ['Butterflies and moths undergo this four-stage form of development.', 'What is complete metamorphosis?'], ['This largest living species of lizard is named after an Indonesian island.', 'What is the Komodo dragon?']]]], [['A LITTLE HISTORY', [['This ancient civilization built the pyramids at Giza.', 'What is ancient Egypt?'], ['The Berlin Wall fell in this year.', 'What is 1989?'], ['This English document of 1215 limited the power of King John.', 'What is Magna Carta?'], ['This Haitian revolutionary was a leader of the uprising against slavery before his capture in 1802.', 'Who is Toussaint Louverture?'], ['The Thirty Years’ War ended in 1648 with this collective name for its peace treaties.', 'What is the Peace of Westphalia?']]], ['SPACE CASE', [['This planet is famous for its prominent rings.', 'What is Saturn?'], ['This galaxy contains our Solar System.', 'What is the Milky Way?'], ['This was the first human to travel into space, in 1961.', 'Who is Yuri Gagarin?'], ['The boundary beyond which light cannot escape a black hole has this name.', 'What is the event horizon?'], ['These two elements make up most of the Sun’s mass.', 'What are hydrogen and helium?']]], ['ART & MUSIC', [['This artist painted the Mona Lisa.', 'Who is Leonardo da Vinci?'], ['This instrument usually has 88 keys.', 'What is a piano?'], ['This composer wrote The Four Seasons, a set of four violin concertos.', 'Who is Antonio Vivaldi?'], ['This Mexican painter made The Two Fridas in 1939.', 'Who is Frida Kahlo?'], ['In music, this term describes gradually getting louder.', 'What is a crescendo?']]], ['WORD PLAY', [['A word that reads the same forward and backward, like “level,” is called this.', 'What is a palindrome?'], ['“Their,” “there” and “they’re” are examples of these words that sound alike.', 'What are homophones?'], ['This figure of speech exaggerates for effect, as in “I’ve told you a million times.”', 'What is hyperbole?'], ['“Listen” and “silent” are this kind of letter-rearranging pair.', 'What are anagrams?'], ['This term means a word formed from the initial letters of a phrase and pronounced as a word, like NASA.', 'What is an acronym?']]], ['SPORTING CHANCE', [['In tennis, this word means a score of zero.', 'What is love?'], ['This sport features a shuttlecock.', 'What is badminton?'], ['The Tour de France is a major event in this sport.', 'What is cycling?'], ['In golf, this bird-named score is two strokes under par on a hole.', 'What is an eagle?'], ['In the modern Olympic decathlon, this running event is contested last.', 'What is the 1,500 metres?']]], ['THE NATURAL WORLD', [['This is the largest ocean on Earth.', 'What is the Pacific Ocean?'], ['This scale traditionally describes mineral hardness from 1 to 10.', 'What is the Mohs scale?'], ['These structures in plant cells contain chlorophyll and carry out photosynthesis.', 'What are chloroplasts?'], ['This boundary separates Earth’s crust from its mantle.', 'What is the Mohorovičić discontinuity (the Moho)?'], ['This process turns water vapor directly into ice without a liquid stage.', 'What is deposition?']]]]];
+    g.rounds.forEach((round, r) => round.categories = trivia[r].map(([name, pairs]) => ({
+      name,
+      clues: pairs.map(([text, answer]) => ({
+        ...blankClue(),
+        text,
+        answer
+      }))
+    })));
+    g.rounds[0].categories[2].clues[3].dailyDouble = true;
+    g.rounds[1].categories[1].clues[2].dailyDouble = true;
+    g.rounds[1].categories[5].clues[3].dailyDouble = true;
+    g.final = {
+      category: 'WORLD LANDMARKS',
+      text: 'Completed in 1931, this New York City skyscraper was the world’s tallest building until the World Trade Center’s North Tower surpassed it in 1970.',
+      answer: 'What is the Empire State Building?',
+      imageId: null,
+      audioId: null
+    };
+    return g;
+  }
+  function valueFor(r, row) {
+    return (row + 1) * 100 * (r === 1 ? 2 : 1);
+  }
+  function currentClue() {
+    const a = game.state.active;
+    return a ? game.rounds[a.r]?.categories[a.c]?.clues[a.row] : null;
+  }
+  function finalData() {
+    return game.state.finalSession ||= {
+      stage: 'wagers',
+      wagers: {},
+      results: {},
+      remaining: 30,
+      timerRunning: false
+    };
+  }
+  // ===== Modal, focus and object URL lifecycle =====
+  function closeModal() {
+    modalToken++;
+    modalCleanup?.();
+    modalCleanup = null;
+    modalRoot.innerHTML = '';
+    editorContext = null;
+    lastFocus?.isConnected && lastFocus.focus();
+    lastFocus = null;
+  }
+  function openModal(html, side = false) {
+    closeModal();
+    lastFocus = document.activeElement;
+    modalRoot.innerHTML = `<div class="modal-layer ${side ? 'side-layer' : ''}"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">${html}</section></div>`;
+    queueMicrotask(() => {
+      $('.modal', modalRoot)?.focus();
+    });
+  }
+  function confirmPage(title, message, action, label = 'Confirm') {
+    openModal(`<div class="modal-head"><h2 id="dialogTitle">${esc(title)}</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><p>${esc(message)}</p><div class="modal-foot">${button('Cancel', 'close-modal', 'ghost')}${button(esc(label), 'confirm-action', 'primary')}</div>`);
+    $('[data-action="confirm-action"]', modalRoot).addEventListener('click', async () => {
+      closeModal();
+      try {
+        await action();
+      } catch (error) {
+        announceError(error);
+      }
+    });
+  }
+  function stopOverlay() {
+    overlayCleanup?.();
+    overlayCleanup = null;
+    clueRoot.innerHTML = '';
+  }
+  async function attachMedia(host, clue, editor = false) {
+    const urls = [],
+      cleanups = [];
+    let disposed = false;
+    const cleanup = () => {
+      disposed = true;
+      cleanups.forEach(fn => fn());
+      urls.forEach(url => URL.revokeObjectURL(url));
+    };
+    for (const kind of ['image', 'audio']) {
+      const item = storage.media.get(clue[kind + 'Id']);
+      const slot = $(`[data-media="${kind}"]`, host);
+      if (!slot || !item) continue;
+      const url = URL.createObjectURL(item.blob);
+      urls.push(url);
+      if (kind === 'image') {
+        const img = document.createElement('img');
+        img.className = editor ? '' : 'clue-image';
+        img.alt = 'Clue image';
+        img.src = url;
+        img.addEventListener('error', () => {
+          if (!disposed) {
+            const note = document.createElement('p');
+            note.className = 'warning';
+            note.textContent = 'This image cannot be displayed in this browser.';
+            slot.append(note);
+          }
+        }, {
+          once: true
+        });
+        slot.append(img);
+      } else {
+        const audio = document.createElement('audio');
+        audio.preload = 'metadata';
+        audio.src = url;
+        if (editor) {
+          audio.controls = true;
+          slot.append(audio);
+        } else {
+          slot.innerHTML = `<div class="audio-wrap"><div class="audio-controls">${button('▶ Play', 'audio-toggle')}${button('↺ Restart', 'audio-restart', 'ghost')}<input type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio progress"><span class="audio-time">0:00 / 0:00</span></div><div class="audio-error warning" role="status"></div></div>`;
+          slot.append(audio);
+          const toggle = $('[data-action="audio-toggle"]', slot),
+            restart = $('[data-action="audio-restart"]', slot),
+            range = $('input', slot),
+            clock = $('.audio-time', slot);
+          const time = s => Number.isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+          const update = () => {
+            range.value = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.currentTime / audio.duration * 100 : 0;
+            clock.textContent = `${time(audio.currentTime)} / ${time(audio.duration)}`;
+            toggle.textContent = audio.paused ? '▶ Play' : 'Ⅱ Pause';
+          };
+          toggle.addEventListener('click', () => toggleAudio(audio));
+          restart.addEventListener('click', () => {
+            try {
+              audio.currentTime = 0;
+            } catch {}
+            update();
+          });
+          range.addEventListener('input', () => {
+            if (Number.isFinite(audio.duration)) audio.currentTime = Number(range.value) / 100 * audio.duration;
+          });
+          ['timeupdate', 'loadedmetadata', 'play', 'pause', 'ended'].forEach(event => audio.addEventListener(event, update));
+        }
+        const warning = () => {
+          if (disposed) return;
+          const format = item.type || item.name.split('.').pop() || 'unknown format';
+          const text = `Audio format ${format} cannot be played in this browser (${item.name}). The file is still stored; try MP3 or WAV.`;
+          let note = $('.audio-error', slot);
+          if (!note) {
+            note = document.createElement('p');
+            note.className = 'warning audio-error';
+            slot.append(note);
+          }
+          note.textContent = text;
+        };
+        const mimeByExtension = {
+          mp3: 'audio/mpeg',
+          wav: 'audio/wav',
+          ogg: 'audio/ogg',
+          oga: 'audio/ogg',
+          m4a: 'audio/mp4',
+          aac: 'audio/aac',
+          flac: 'audio/flac',
+          opus: 'audio/ogg; codecs=opus',
+          webm: 'audio/webm',
+          weba: 'audio/webm',
+          aif: 'audio/aiff',
+          aiff: 'audio/aiff'
+        };
+        const probeType = item.type || mimeByExtension[item.name.split('.').pop().toLowerCase()] || '';
+        if (!audio.canPlayType(probeType)) warning();
+        audio.addEventListener('error', warning);
+        cleanups.push(() => {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        });
+      }
+      if (editor) {
+        const name = document.createElement('div');
+        name.className = 'file-name';
+        name.textContent = item.name;
+        slot.append(name);
+      }
+    }
+    return cleanup;
+  }
+  async function toggleAudio(audio) {
+    if (!audio) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        toast('This audio could not play. Check its format or try Play again.');
+      }
+    } else audio.pause();
+  }
+  // ===== Editor and library =====
+  function render() {
+    const token = ++rendering;
+    clearInterval(timerInterval);
+    stopOverlay();
+    app._mediaCleanup?.();
+    app._mediaCleanup = null;
+    document.body.style.overflowY = mode === 'play' ? 'hidden' : '';
+    app.innerHTML = mode === 'editor' ? editorHTML() : playHTML();
+    if (mode === 'play') {
+      measureScoreboard();
+      if (game.state.active) renderClue();
+      if (game.state.round === 2) {
+        const f = finalData();
+        attachMedia(app, game.final).then(cleanup => {
+          if (token !== rendering) cleanup();else app._mediaCleanup = cleanup;
+        });
+        if (f.timerRunning) startTimerInterval();
+      }
+    }
+  }
+  function editorHTML() {
+    const r = Number.isInteger(tab) ? game.rounds[tab] : null;
+    return `<header class="topbar"><div><span class="brand">JEOPARDY<span>!</span></span><span class="topmeta">Your living room. Your game show.</span></div><div class="row"><span class="save">${storage.memory ? 'In memory' : 'Saved'}</span>${button('▤ My games', 'library', 'ghost')}${button('How to play', 'help', 'ghost')}${button('⛶ Fullscreen', 'fullscreen', 'ghost')}</div></header><main class="editor"><div class="hero row spread"><div class="hero-copy"><div class="row"><span class="eyebrow">The host’s desk</span>${game.sample ? '<span class="badge gold">Sample game</span>' : ''}</div><input class="title-input" aria-label="Game title" data-field="title" value="${esc(game.title)}" maxlength="160"><p>Set the clues. Gather your teams. Make a night of it.</p></div><div class="row">${button('↓ Export', 'export', 'ghost')}${button('↑ Import', 'import', 'ghost')}${button('▶ Play game', 'play', 'primary')}</div></div><nav class="tabs" aria-label="Editor sections">${[0, 1, 'final', 'teams'].map((t, i) => `<button class="tab ${tab === t ? 'active' : ''}" data-action="tab" data-tab="${t}" aria-current="${tab === t ? 'page' : 'false'}">${['01 · Jeopardy', '02 · Double Jeopardy', '03 · Final Jeopardy', 'Teams · ' + game.teams.length][i]}</button>`).join('')}</nav>${r ? roundEditorHTML(r) : tab === 'final' ? finalEditorHTML() : teamsEditorHTML()}<footer class="editor-footer row spread"><div class="team-summary"><span class="small muted">Tonight’s teams</span>${game.teams.map(t => `<span class="dot" style="--team:${t.color}" title="${esc(t.name)}"></span>`).join('')}${button('Manage →', 'teams', 'ghost small')}</div><p>Made for a big screen & good company. <span class="key">Esc</span> close · <span class="key">R</span> reveal · <span class="key">Space</span> audio</p></footer></main>`;
+  }
+  function roundEditorHTML(round) {
+    return `<div class="sectionbar row spread"><div><h2>Your board, your rules.</h2><p>Click a card to edit its clue and response. Category names are editable.</p></div>${button('＋ Add category', 'add-category', 'ghost small', round.categories.length >= 8 ? 'disabled' : '')}</div><div class="grid-scroll"><div class="edit-grid" style="--cols:${round.categories.length}">${round.categories.map((cat, c) => `<div class="category-editor"><input aria-label="Category ${c + 1} name" data-category="${c}" maxlength="100" value="${esc(cat.name)}"><button data-action="remove-category" data-c="${c}" aria-label="Remove category ${c + 1}" ${round.categories.length <= 1 ? 'disabled' : ''}>×</button></div>`).join('')}${Array.from({
+      length: 5
+    }, (_, row) => round.categories.map((cat, c) => {
+      const clue = cat.clues[row];
+      return `<button class="clue-card ${!clue.text ? 'empty' : ''}" data-action="edit-clue" data-c="${c}" data-row="${row}" aria-label="Edit ${esc(cat.name)}, ${valueFor(tab, row)}"><span class="row spread"><span class="card-value">${valueFor(tab, row)}</span>${clue.used ? '<span class="small">✓</span>' : ''}</span><span class="card-text">${esc(clue.text || '＋ Add a clue')}</span><span class="card-meta">${clue.dailyDouble ? '<b>★ DAILY DOUBLE</b> ' : ''}${clue.imageId ? '▧ IMAGE ' : ''}${clue.audioId ? '♫ AUDIO' : ''}</span></button>`;
+    }).join('')).join('')}</div></div><p class="muted small" style="margin:12px 0 0">${round.categories.length} categories · ${round.categories.length * 5} clues · Values are set automatically${tab === 1 ? ' at double points' : ''}. <span style="color:var(--gold)">★</span> Daily Doubles are hidden during play.</p>`;
+  }
+  function finalEditorHTML() {
+    return `<div class="sectionbar"><h2>One last chance to change the game.</h2><p>Final Jeopardy is optional. Leave the clue blank to finish after round two.</p></div><div class="form-card stack"><label>Final category<input data-final="category" value="${esc(game.final.category)}" maxlength="160"></label><div><span class="badge gold">${game.final.text ? 'Final Jeopardy enabled' : 'Optional final round'}</span></div><p class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(game.final.text || 'Add one memorable final clue, a response, and optional media.')}</p>${button('Edit final clue →', 'edit-final', 'primary')}</div>`;
+  }
+  function teamsEditorHTML() {
+    return `<div class="sectionbar row spread"><div><h2>Meet the contestants.</h2><p>1–10 teams. Scores and team colors are saved with this game.</p></div>${button('＋ Add team', 'add-team', 'primary', game.teams.length >= 10 ? 'disabled' : '')}</div><div class="form-card">${game.teams.map(t => `<div class="team-row"><label>Team name<input data-team-name="${t.id}" value="${esc(t.name)}" maxlength="60"></label><label>Team color<select data-team-color="${t.id}">${palette.map((color, i) => `<option value="${color}" ${color === t.color ? 'selected' : ''}>${['Sky blue', 'Golden yellow', 'Pink', 'Mint green', 'Lavender', 'Peach', 'Aqua', 'Rose', 'Sage', 'Silver'][i]}</option>`).join('')}</select></label>${button('Remove', 'remove-team', 'ghost danger', `data-id="${t.id}" ${game.teams.length <= 1 ? 'disabled' : ''}`)}</div>`).join('')}</div>`;
+  }
+  async function library() {
+    await persist();
+    openModal(`<div class="modal-head"><div><div class="eyebrow">The collection</div><h2 id="dialogTitle">Your game nights</h2><p>${storage.memory ? 'Available for this browser session.' : 'Saved in this browser, ready whenever you are.'}</p></div>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="row">${button('＋ New game', 'new-game', 'primary')}${button('↑ Import game', 'import', 'ghost')}</div>${[...storage.games.values()].sort((a, b) => b.updatedAt - a.updatedAt).map(g => `<div class="library-row"><strong>${esc(g.title || 'Untitled game')} ${g.sample ? '<span class="badge gold">Sample game</span>' : ''}</strong><p class="library-meta">${g.teams.length} teams · ${new Date(g.updatedAt).toLocaleDateString()}${g.id === game.id ? ' · Currently open' : ''}</p><div class="row">${button('Open', 'open-game', '', `data-id="${g.id}"`)}${button('Duplicate', 'duplicate-game', 'ghost', `data-id="${g.id}"`)}${button('Delete', 'delete-game', 'ghost danger', `data-id="${g.id}"`)}</div></div>`).join('')}`);
+  }
+  async function switchGame(next) {
+    await persist();
+    closeModal();
+    game = clone(next);
+    tab = 0;
+    mode = 'editor';
+    render();
+  }
+  async function clueEditor(c, row, isFinal = false) {
+    const clue = isFinal ? game.final : game.rounds[tab].categories[c].clues[row];
+    const context = {
+      clue,
+      r: tab,
+      c,
+      row,
+      isFinal
+    };
+    openModal(`<div class="modal-head"><div><div class="eyebrow">${isFinal ? 'The final clue' : esc(game.rounds[tab].categories[c].name) + ' · ' + valueFor(tab, row)}</div><h2 id="dialogTitle">Make it a good one.</h2><p>Edits save automatically as you type.</p></div>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close clue editor"')}</div><div class="stack"><label>Clue shown to players<textarea data-clue-field="text" placeholder="This is the clue the players will see…">${esc(clue.text)}</textarea></label><label>Correct response<textarea data-clue-field="answer" placeholder="What is…?">${esc(clue.answer)}</textarea></label>${!isFinal ? `<label class="check"><input type="checkbox" data-clue-field="dailyDouble" ${clue.dailyDouble ? 'checked' : ''}>★ Make this a Daily Double</label>` : ''}${['image', 'audio'].map(kind => `<div class="media-editor"><div class="row spread"><strong>${kind === 'image' ? '▧ Image' : '♫ Audio'}</strong>${clue[kind + 'Id'] ? button('Remove', 'remove-media', 'ghost danger small', `data-kind="${kind}"`) : ''}</div><div data-media="${kind}"></div><label class="small" style="margin-top:12px">${clue[kind + 'Id'] ? 'Replace file' : 'Choose a file'}<input type="file" data-upload="${kind}" accept="${kind === 'image' ? 'image/*,.jpg,.jpeg,.png,.gif,.webp,.svg,.avif,.bmp,.ico,.heic,.heif' : 'audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.webm,.weba,.aif,.aiff'}"></label>${kind === 'audio' ? '<span class="small muted">Audio only. Playback support depends on this browser.</span>' : ''}</div>`).join('')}<div class="inline-error" role="status" id="editorError"></div></div><div class="modal-foot">${button('Done', 'editor-done', 'primary')}</div>`, true);
+    editorContext = context;
+    const token = modalToken;
+    const cleanup = await attachMedia($('.modal'), clue, true);
+    if (token !== modalToken) cleanup();else modalCleanup = cleanup;
+  }
+  async function refreshEditorPanel() {
+    const ctx = editorContext;
+    if (!ctx) return;
+    render();
+    await clueEditor(ctx.c, ctx.row, ctx.isFinal);
+  }
+  // ===== Export/import, self-contained media without network fetch =====
+  function readAsDataURL(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(Error('Could not read the media file.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function exportGame() {
+    await persist();
+    const exported = {
+      schema: 1,
+      game: clone(game),
+      media: {}
+    };
+    for (const id of new Set(mediaRefs(game))) {
+      const item = storage.media.get(id);
+      if (item) exported.media[id] = {
+        name: item.name,
+        mime: item.type,
+        data: await readAsDataURL(item.blob)
+      };
+    }
+    const blob = new Blob([JSON.stringify(exported, null, 2)], {
+        type: 'application/json'
+      }),
+      url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = ((game.title || 'jeopardy').replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'jeopardy') + '.json';
+    document.body.append(link);
+    let downloadBlocked = false;
+    try {
+      link.click();
+    } catch {
+      downloadBlocked = true;
+    } finally {
+      link.remove();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (downloadBlocked || window.top !== window) $('#downloadNotice').textContent = 'Downloads may be blocked inside this embedded view. Open index.html locally to export your game.';
+    try {
+      if (window.claude?.use) {
+        const downloads = await window.claude.use('downloads');
+        void downloads;
+      }
+    } catch {}
+    toast('Game export prepared.');
+  }
+  function normalizeImported(raw) {
+    if (!raw || raw.schema !== 1 || !Array.isArray(raw.rounds) || raw.rounds.length !== 2) throw Error('This is not a supported Jeopardy game (schema 1).');
+    const g = newGame(String(raw.title || 'Imported game').slice(0, 160));
+    g.rounds = raw.rounds.map((r, ri) => {
+      if (!Array.isArray(r.categories) || r.categories.length < 1 || r.categories.length > 8) throw Error('Each round must have 1–8 categories.');
+      return {
+        name: labels[ri],
+        multiplier: ri + 1,
+        categories: r.categories.map(c => {
+          if (!Array.isArray(c.clues) || c.clues.length !== 5) throw Error('Each category must contain exactly five clues.');
+          return {
+            name: String(c.name || 'Category').slice(0, 100),
+            clues: c.clues.map(cl => ({
+              ...blankClue(),
+              text: String(cl.text || ''),
+              answer: String(cl.answer || ''),
+              dailyDouble: !!cl.dailyDouble,
+              used: !!cl.used,
+              imageId: typeof cl.imageId === 'string' ? cl.imageId : null,
+              audioId: typeof cl.audioId === 'string' ? cl.audioId : null
+            }))
+          };
+        })
+      };
+    });
+    const f = raw.final || {};
+    g.final = {
+      category: String(f.category || ''),
+      text: String(f.text || ''),
+      answer: String(f.answer || ''),
+      imageId: typeof f.imageId === 'string' ? f.imageId : null,
+      audioId: typeof f.audioId === 'string' ? f.audioId : null
+    };
+    if (Array.isArray(raw.teams) && raw.teams.length) {
+      g.teams = raw.teams.slice(0, 10).map((t, i) => ({
+        id: uid(),
+        name: String(t.name || 'Team ' + (i + 1)).slice(0, 60),
+        color: palette.includes(t.color) ? t.color : palette[i],
+        score: num(t.score)
+      }));
+    }
+    g.state.round = [0, 1, 2, 3].includes(raw.state?.round) ? raw.state.round : 0;
+    return g;
+  }
+  async function importGame(file) {
+    if (!file) return;
+    const importedIds = [];
+    try {
+      const data = JSON.parse(await file.text());
+      const raw = data.game || data;
+      const g = normalizeImported(raw);
+      const map = new Map();
+      for (const old of new Set(mediaRefs(g))) {
+        const m = data.media?.[old];
+        if (!m || typeof m.data !== 'string') throw Error('The game is missing an embedded media file.');
+        const match = /^data:([^;,]*)(?:;[^,]*)?;base64,([\s\S]*)$/.exec(m.data);
+        if (!match) throw Error('A media file has invalid base64 data.');
+        const mime = String(m.mime || match[1] || 'application/octet-stream');
+        const bytes = Uint8Array.from(atob(match[2]), ch => ch.charCodeAt(0));
+        const id = uid();
+        await storage.put('media', {
+          id,
+          name: String(m.name || 'media'),
+          type: mime,
+          blob: new Blob([bytes], {
+            type: mime
+          })
+        });
+        importedIds.push(id);
+        map.set(old, id);
+      }
+      for (const cl of [...g.rounds.flatMap(r => r.categories.flatMap(c => c.clues)), g.final]) for (const kind of ['image', 'audio']) if (cl[kind + 'Id']) cl[kind + 'Id'] = map.get(cl[kind + 'Id']);
+      await persist();
+      game = g;
+      await storage.put('games', clone(g));
+      mode = 'editor';
+      tab = 0;
+      closeModal();
+      render();
+      toast('Imported as a new saved game.');
+    } catch (error) {
+      for (const id of importedIds) await storage.remove('media', id);
+      openModal(`<div class="modal-head"><h2 id="dialogTitle">Couldn’t import this game</h2></div><p>${esc(error.message || 'Choose a valid exported JSON game file.')}</p><div class="modal-foot">${button('Close', 'close-modal', 'primary')}</div>`);
+    }
+  }
+  // ===== Play board, scoring, undo and round flow =====
+  function snapshot() {
+    return {
+      scores: game.teams.map(t => ({
+        id: t.id,
+        score: t.score
+      })),
+      used: game.rounds.map(r => r.categories.map(c => c.clues.map(cl => cl.used))),
+      round: game.state.round,
+      finalSession: game.state.finalSession ? clone(game.state.finalSession) : null,
+      active: game.state.active ? clone(game.state.active) : null,
+      transition: game.state.transition ?? null
+    };
+  }
+  function action(label, fn) {
+    game.state.history.push({
+      label,
+      before: snapshot()
+    });
+    if (game.state.history.length > 200) game.state.history.shift();
+    fn();
+    changed();
+  }
+  function undo() {
+    const entry = game.state.history.pop();
+    if (!entry) {
+      toast('Nothing to undo yet.');
+      return;
+    }
+    const s = entry.before;
+    s.scores.forEach(old => {
+      const team = game.teams.find(t => t.id === old.id);
+      if (team) team.score = old.score;
+    });
+    s.used.forEach((r, ri) => r.forEach((c, ci) => c.forEach((used, row) => {
+      const clue = game.rounds[ri]?.categories[ci]?.clues[row];
+      if (clue) clue.used = used;
+    })));
+    game.state.round = s.round;
+    game.state.finalSession = s.finalSession;
+    game.state.transition = s.transition;
+    game.state.active = s.active;
+    changed();
+    closeModal();
+    render();
+    toast('Undone: ' + entry.label);
+  }
+  function scoreboardHTML() {
+    const best = Math.max(...game.teams.map(t => t.score));
+    return `<div class="scoreboard" aria-label="Team scores">${game.teams.map(t => `<div class="team-score ${t.score === best ? 'leader' : ''}" style="--team:${t.color}"><span class="team-name">${esc(t.name)}${t.score === best ? '<span class="crown">LEADER</span>' : ''}</span><button class="score-button ${t.score < 0 ? 'negative' : ''}" data-action="adjust-score" data-id="${t.id}" aria-label="Adjust ${esc(t.name)} score, currently ${t.score}">${fmt(t.score)}<span style="font:12px var(--ui);color:#b4bfd8;margin-left:8px">±</span></button></div>`).join('')}</div>`;
+  }
+  function playHTML() {
+    const r = game.state.round;
+    return `<main class="play-shell"><header class="play-header"><div><p class="play-title">${esc(game.title || 'Untitled game')}</p><span class="round-label">${labels[r]}</span></div><div class="row">${button('← Editor', 'editor', 'ghost')}${button('↶ Undo', 'undo', 'ghost', game.state.history.length ? '' : 'disabled')}<select id="roundJump" aria-label="Jump to round" style="width:auto"><option value="">Round menu</option><option value="0">Jeopardy!</option><option value="1">Double Jeopardy!</option>${game.final.text.trim() ? '<option value="2">Final Jeopardy!</option>' : ''}<option value="3">Final standings</option><option value="reset">Reset game…</option></select>${r < 2 ? button('Next round →', 'next-round', 'ghost') : ''}${button('⛶', 'fullscreen', 'ghost', 'aria-label="Fullscreen"')}</div></header>${game.state.transition !== undefined && game.state.transition !== null ? transitionHTML() : r < 2 ? boardHTML() : r === 2 ? finalHTML() : winnerHTML()}${r < 2 ? '<p class="play-help">Pick a value to play. Right-click or long-press a cell to reset it. R reveals · Space plays audio · Esc closes.</p>' : ''}${scoreboardHTML()}</main>`;
+  }
+  function boardHTML() {
+    const r = game.state.round,
+      round = game.rounds[r];
+    return `<div class="board-wrap"><div class="board" style="--cols:${round.categories.length}">${round.categories.map(cat => `<div class="board-category">${esc(cat.name)}</div>`).join('')}${Array.from({
+      length: 5
+    }, (_, row) => round.categories.map((cat, c) => {
+      const cl = cat.clues[row];
+      return `<button class="board-cell ${cl.used ? 'used' : ''}" data-action="open-clue" data-c="${c}" data-row="${row}" data-used="${cl.used}" aria-disabled="${cl.used}" aria-label="${esc(cat.name)}, ${valueFor(r, row)}${cl.used ? ', used; right-click to reset' : ''}">${cl.used ? '' : valueFor(r, row)}</button>`;
+    }).join('')).join('')}</div></div>`;
+  }
+  function measureScoreboard() {
+    const noticeHeight = ['#storageNotice', '#downloadNotice'].reduce((sum, id) => sum + $(id).getBoundingClientRect().height, 0);
+    document.documentElement.style.setProperty('--notice-height', noticeHeight + 'px');
+    requestAnimationFrame(() => {
+      const el = $('.scoreboard');
+      if (el) document.documentElement.style.setProperty('--score-height', el.getBoundingClientRect().height + 'px');
+    });
+  }
+  window.addEventListener('resize', measureScoreboard);
+  if (globalThis.ResizeObserver) {
+    const observer = new ResizeObserver(measureScoreboard);
+    observer.observe($('#storageNotice'));
+    observer.observe($('#downloadNotice'));
+  }
+  function transitionHTML() {
+    const next = game.state.transition;
+    return `<section class="round-screen"><div><span class="eyebrow">${next === 1 ? 'Let’s raise the stakes' : 'One final challenge'}</span><h1>${labels[next]}</h1><p>${next === 1 ? 'Double the values. Double the possibilities.' : 'Make your wagers. Everything can change.'}</p>${button('Let’s play →', 'begin-round', 'primary')}</div></section>`;
+  }
+  function goRound(next, transition = true) {
+    action('Round change', () => {
+      delete game.state.active;
+      game.state.round = next;
+      game.state.transition = transition && next > 0 && next < 3 ? next : null;
+      if (next === 2) finalData();
+    });
+    render();
+  }
+  function advanceRound() {
+    const r = game.state.round;
+    goRound(r === 0 ? 1 : game.final.text.trim() ? 2 : 3);
+  }
+  function finishClue() {
+    const cl = currentClue();
+    if (!cl) return;
+    action('Clue marked used', () => {
+      cl.used = true;
+      delete game.state.active;
+    });
+    render();
+    checkRound();
+  }
+  function checkRound() {
+    const r = game.state.round;
+    if (r < 2 && game.rounds[r].categories.every(c => c.clues.every(cl => cl.used))) advanceRound();
+  }
+  function openClue(c, row) {
+    const r = game.state.round,
+      clue = game.rounds[r].categories[c].clues[row];
+    if (clue.used) return;
+    game.state.active = {
+      r,
+      c,
+      row,
+      stage: clue.dailyDouble ? 'wager' : 'clue',
+      team: game.teams[0].id,
+      wager: 0,
+      revealed: false,
+      wrong: []
+    };
+    changed();
+    renderClue();
+  }
+  async function renderClue() {
+    stopOverlay();
+    const a = game.state.active,
+      cl = currentClue();
+    if (!a || !cl) return;
+    const cat = game.rounds[a.r].categories[a.c];
+    if (a.stage === 'wager') {
+      const team = game.teams.find(t => t.id === a.team) || game.teams[0];
+      const max = Math.max(team.score, a.r === 1 ? 1000 : 500);
+      clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Daily Double wager"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${valueFor(a.r, a.row)}</span>${button('Close', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="dd-title">DAILY DOUBLE!</div><form id="dailyForm" class="dd-form stack"><label>Who found it?<select id="dailyTeam">${game.teams.map(t => `<option value="${t.id}" ${t.id === team.id ? 'selected' : ''}>${esc(t.name)} · ${fmt(t.score)}</option>`).join('')}</select></label><label>Your wager · maximum ${fmt(max)}<input id="dailyWager" type="number" min="0" max="${max}" step="1" value="${a.wager}" required></label><p class="small muted" style="margin:0">Wager up to your score or the highest value in this round, whichever is greater. Only this team can answer.</p><div class="inline-error" id="dailyError" role="status"></div><button class="primary" type="submit">Lock wager & show clue →</button></form></div></section>`;
+      $('#dailyForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const wager = Number($('#dailyWager').value);
+        if (!Number.isSafeInteger(wager) || wager < 0 || wager > max) {
+          $('#dailyError').textContent = `Enter a whole number from 0 to ${max}.`;
+          return;
+        }
+        a.wager = wager;
+        a.team = $('#dailyTeam').value;
+        a.stage = 'clue';
+        changed();
+        renderClue();
+      });
+      $('#dailyTeam').addEventListener('change', e => {
+        a.team = e.target.value;
+        a.wager = 0;
+        changed();
+        renderClue();
+      });
+      return;
+    }
+    const teams = cl.dailyDouble ? game.teams.filter(t => t.id === a.team) : game.teams;
+    const value = cl.dailyDouble ? a.wager : valueFor(a.r, a.row);
+    clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Clue"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${cl.dailyDouble ? 'DAILY DOUBLE · ' : ''}${fmt(value)}</span>${button('Close · Esc', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="clue-text">${esc(cl.text || 'No clue was entered for this space.')}</div><div data-media="image" style="width:100%"></div><div data-media="audio" style="width:100%;display:flex;justify-content:center"></div><div class="answer" ${a.revealed ? '' : 'hidden'}>${esc(cl.answer || 'No response was entered.')}</div></div><div class="overlay-actions"><div class="row" style="justify-content:center">${button(a.revealed ? 'Answer revealed' : 'Reveal answer · R', 'reveal', 'primary', a.revealed ? 'disabled' : '')}${button('No one / Close', 'close-clue', 'ghost')}</div><div class="scoring">${teams.map(t => `<div class="scoring-team"><span><i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span>${button('+' + fmt(value), 'score-correct', 'correct', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}${button('−' + fmt(value), 'score-wrong', 'wrong', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}</div>`).join('')}</div></div></section>`;
+    const element = $('.overlay', clueRoot);
+    const cleanup = await attachMedia(element, cl);
+    if (element !== $('.overlay', clueRoot)) cleanup();else overlayCleanup = cleanup;
+  }
+  function reveal() {
+    if (!game.state.active || game.state.active.stage !== 'clue') return;
+    game.state.active.revealed = true;
+    const answer = $('.answer', clueRoot);
+    if (answer) answer.hidden = false;
+    const b = $('[data-action="reveal"]', clueRoot);
+    if (b) {
+      b.disabled = true;
+      b.textContent = 'Answer revealed';
+    }
+    changed();
+  }
+  function scoreClue(id, correct) {
+    const a = game.state.active,
+      cl = currentClue(),
+      team = game.teams.find(t => t.id === id);
+    if (!a || !cl || !team || a.wrong.includes(id) || cl.dailyDouble && id !== a.team) return;
+    const value = cl.dailyDouble ? a.wager : valueFor(a.r, a.row);
+    const delta = correct ? value : -value;
+    if (!Number.isSafeInteger(team.score + delta)) {
+      toast('This score is too large.');
+      return;
+    }
+    action(team.name + ' ' + (correct ? '+' : '−') + fmt(value), () => {
+      team.score += delta;
+      if (correct) {
+        cl.used = true;
+        delete game.state.active;
+      } else a.wrong.push(id);
+    });
+    if (correct) {
+      render();
+      checkRound();
+    } else {
+      const old = $('.scoreboard');
+      if (old) old.outerHTML = scoreboardHTML();
+      renderClue();
+      measureScoreboard();
+    }
+  }
+  function resetClueMenu(c, row) {
+    const r = game.state.round;
+    if (r > 1) return;
+    const clue = game.rounds[r].categories[c].clues[row];
+    openModal(`<div class="modal-head"><h2 id="dialogTitle">${esc(game.rounds[r].categories[c].name)} · ${valueFor(r, row)}</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><p>${clue.used ? 'Return this clue to the board. Scores stay as they are; use Undo to reverse scoring.' : 'This clue is already available on the board.'}</p><div class="modal-foot">${button('Close', 'close-modal', 'ghost')}${clue.used ? button('Reset clue', 'do-reset-clue', 'primary') : ''}</div>`);
+    $('[data-action="do-reset-clue"]', modalRoot)?.addEventListener('click', () => {
+      action('Clue reset', () => clue.used = false);
+      closeModal();
+      render();
+    });
+  }
+  function adjustScore(id) {
+    const team = game.teams.find(t => t.id === id);
+    if (!team) return;
+    openModal(`<div class="modal-head"><div><h2 id="dialogTitle">${esc(team.name)}</h2><p>Current score: ${fmt(team.score)}</p></div>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><form id="scoreForm" class="score-form"><label>Adjustment<select id="scoreOperation"><option value="add">Add points</option><option value="subtract">Subtract points</option><option value="set">Set score</option></select></label><label>Amount<input type="number" id="scoreAmount" step="1" value="100" required></label><div class="inline-error wide" id="scoreError" role="status"></div><button class="primary wide" type="submit">Update score</button></form>`);
+    $('#scoreForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = Number($('#scoreAmount').value),
+        operation = $('#scoreOperation').value;
+      const next = operation === 'set' ? amount : team.score + (operation === 'subtract' ? -amount : amount);
+      if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(next)) {
+        $('#scoreError').textContent = 'Enter a whole number within the safe score range.';
+        return;
+      }
+      const delta = next - team.score;
+      action(team.name + ' ' + (delta < 0 ? '−' : '+') + fmt(Math.abs(delta)), () => team.score = next);
+      closeModal();
+      if (mode === 'play') {
+        const board = $('.scoreboard');
+        if (board) board.outerHTML = scoreboardHTML();
+        measureScoreboard();
+      } else render();
+    });
+  }
+  function resetGame() {
+    confirmPage('Reset the game?', 'Reset all scores, used clues, wagers, and undo history. Your clues, media, and teams will be kept.', () => {
+      game.teams.forEach(t => t.score = 0);
+      game.rounds.forEach(r => r.categories.forEach(c => c.clues.forEach(cl => cl.used = false)));
+      game.state = {
+        round: 0,
+        history: []
+      };
+      changed();
+      render();
+    }, 'Reset game');
+  }
+  // ===== Final Jeopardy, silent timer and winner =====
+  function finalHTML() {
+    const f = finalData();
+    if (f.stage === 'wagers') {
+      const eligible = game.teams.filter(t => t.score > 0);
+      return `<section class="round-screen"><div><span class="eyebrow">Final Jeopardy · category</span><h1 style="font-size:clamp(40px,6vw,82px);overflow-wrap:anywhere">${esc(game.final.category || 'The final challenge')}</h1><p>Keep it secret. Each team with a positive score can wager up to its score.</p><form id="finalWagerForm"><div class="final-wagers">${eligible.map(t => `<label class="wager-line"><span>${esc(t.name)}<br><span class="small muted">Maximum ${fmt(t.score)}</span></span><input type="password" inputmode="numeric" autocomplete="off" data-final-wager="${t.id}" value="${f.wagers[t.id] ?? 0}" aria-label="Secret wager for ${esc(t.name)}, maximum ${t.score}" required></label>`).join('') || '<p class="muted">No teams have a positive score. Enjoy the final clue with no wagers.</p>'}</div><div class="inline-error" id="finalWagerError" role="status"></div><button type="submit" class="primary">Lock wagers & reveal clue →</button></form></div></section>`;
+    }
+    return `<section class="round-screen"><div><span class="eyebrow">${esc(game.final.category || 'Final Jeopardy!')}</span><div class="final-text">${esc(game.final.text)}</div><div data-media="image" style="margin:16px auto"></div><div data-media="audio" style="display:flex;justify-content:center"></div><div class="timer-wrap"><button data-action="timer" class="ghost">${f.timerRunning ? 'Pause timer' : f.remaining === 0 ? 'Restart 30s timer' : f.remaining === 30 ? 'Start 30s timer' : 'Resume timer'} · <span id="timerText">${f.remaining}</span>s</button><div class="timer-bar" role="progressbar" aria-label="Final Jeopardy time remaining" aria-valuemin="0" aria-valuemax="30" aria-valuenow="${f.remaining}"><div class="timer-fill" style="width:${f.remaining / 30 * 100}%"></div></div></div>${f.stage === 'answer' ? `<div class="final-answer">${esc(game.final.answer || 'No response was entered.')}</div><div class="final-scores">${game.teams.filter(t => Object.hasOwn(f.wagers, t.id)).map(t => `<div class="final-team"><span>${esc(t.name)} · wager ${fmt(f.wagers[t.id])}</span><div class="row">${Object.hasOwn(f.results, t.id) ? `<span class="badge ${f.results[t.id] ? 'gold' : ''}">${f.results[t.id] ? 'Correct' : 'Incorrect'}</span>${button('Change', 'change-final', 'ghost small', `data-id="${t.id}"`)}` : button('✓ Right', 'final-right', 'correct', `data-id="${t.id}"`) + button('✕ Wrong', 'final-wrong', 'wrong', `data-id="${t.id}"`)}</div></div>`).join('')}</div>${button('See final standings →', 'finish-final', 'primary', Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id)) ? '' : 'disabled')}` : button('Reveal answer · R', 'final-reveal', 'primary')}</div></section>`;
+  }
+  function lockFinalWagers() {
+    const f = finalData(),
+      wagers = {};
+    for (const t of game.teams.filter(t => t.score > 0)) {
+      const input = $(`[data-final-wager="${t.id}"]`);
+      const str = input.value.trim(),
+        amount = Number(str);
+      if (!/^\d+$/.test(str) || !Number.isSafeInteger(amount) || amount < 0 || amount > t.score) {
+        $('#finalWagerError').textContent = `${t.name}: enter a whole number from 0 to ${fmt(t.score)}.`;
+        input.focus();
+        return;
+      }
+      wagers[t.id] = amount;
+    }
+    action('Final wagers locked', () => {
+      f.wagers = wagers;
+      f.stage = 'clue';
+    });
+    render();
+  }
+  function revealFinal() {
+    const f = finalData();
+    if (f.stage !== 'clue') return;
+    action('Final answer revealed', () => {
+      f.stage = 'answer';
+      f.timerRunning = false;
+    });
+    render();
+  }
+  function judgeFinal(id, right) {
+    const f = finalData(),
+      t = game.teams.find(t => t.id === id);
+    if (!t || !Object.hasOwn(f.wagers, id) || Object.hasOwn(f.results, id)) return;
+    const delta = right ? f.wagers[id] : -f.wagers[id];
+    if (!Number.isSafeInteger(t.score + delta)) {
+      toast('This score is too large. Adjust the team score first.');
+      return;
+    }
+    action(t.name + ' ' + (right ? '+' : '−') + fmt(f.wagers[id]), () => {
+      t.score += delta;
+      f.results[id] = right;
+    });
+    render();
+  }
+  function startTimerInterval() {
+    clearInterval(timerInterval);
+    let last = Date.now();
+    timerInterval = setInterval(() => {
+      if (mode !== 'play' || game.state.round !== 2) {
+        clearInterval(timerInterval);
+        return;
+      }
+      const f = finalData();
+      if (!f.timerRunning) {
+        clearInterval(timerInterval);
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - last) / 1000);
+      if (!elapsed) return;
+      last += elapsed * 1000;
+      f.remaining = Math.max(0, f.remaining - elapsed);
+      if (f.remaining === 0) f.timerRunning = false;
+      const text = $('#timerText');
+      if (text) text.textContent = f.remaining;
+      const fill = $('.timer-fill');
+      if (fill) fill.style.width = f.remaining / 30 * 100 + '%';
+      $('.timer-bar')?.setAttribute('aria-valuenow', f.remaining);
+      changed();
+      if (!f.timerRunning) {
+        clearInterval(timerInterval);
+        render();
+        toast('Time’s up!');
+      }
+    }, 250);
+  }
+  function winnerHTML() {
+    const sorted = [...game.teams].sort((a, b) => b.score - a.score);
+    const best = sorted[0].score,
+      winners = sorted.filter(t => t.score === best);
+    return `<section class="round-screen"><div><span class="eyebrow">That’s a wrap · ${winners.length > 1 ? 'a tie at the top' : 'tonight’s champion'}</span><h1 style="overflow-wrap:anywhere">${esc(winners.map(t => t.name).join(' & '))}</h1><p class="sub">${fmt(best)} points. Bragging rights included.</p><div class="standings">${sorted.map((t, i) => `<div class="standing"><span>${i + 1}. <i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span><strong class="${t.score < 0 ? 'negative' : ''}">${fmt(t.score)}</strong></div>`).join('')}</div><div class="row" style="justify-content:center">${button('↻ Play again', 'play-again', 'primary')}${button('Back to editor', 'editor', 'ghost')}</div></div></section>`;
+  }
+  // ===== Delegated controls, keyboard and input handling =====
+  const actions = {
+    'close-modal': () => closeModal(),
+    'editor-done': () => {
+      closeModal();
+      render();
+    },
+    'library': () => library(),
+    'help': () => openModal(`<div class="modal-head"><h2 id="dialogTitle">A good night starts here.</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="help-copy"><p><strong>1. Build your board.</strong> Name the categories, add clues and correct responses, and attach images or audio. A Daily Double lets one team choose a wager before seeing its clue.</p><p><strong>2. Gather your teams.</strong> Use the Teams tab to add contestants and choose their colors. The sample game is ready to play.</p><p><strong>3. Host the show.</strong> Pick a value. Read the clue, let teams answer aloud, then award or deduct points. Reveal the correct response whenever you like. A correct answer closes the clue; wrong answers leave it open.</p><p><strong>4. Raise the stakes.</strong> Round two doubles the values. In Final Jeopardy, teams with positive scores wager in secret, then write or say their answers for the host to judge.</p><p>Click any score to adjust it. Right-click or long-press a board cell to reset it. <strong>Undo</strong> reverses scoring and clue changes. <strong>Esc</strong> closes a clue, <strong>R</strong> reveals, <strong>Space</strong> plays/pauses audio, and <strong>Ctrl/Cmd+Z</strong> undoes.</p><p>Games and media stay in this browser. Export a JSON file for backups or to move your game to another device. No internet connection is needed.</p></div>`),
+    'fullscreen': async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else toast('Fullscreen is unavailable in this browser. Use your browser’s fullscreen control.');
+      } catch {
+        toast('Fullscreen is unavailable in this embedded view. Use your browser’s fullscreen control.');
+      }
+    },
+    'tab': (_, b) => {
+      tab = /^[01]$/.test(b.dataset.tab) ? Number(b.dataset.tab) : b.dataset.tab;
+      render();
+    },
+    'teams': () => {
+      tab = 'teams';
+      render();
+    },
+    'add-category': () => {
+      if (Number.isInteger(tab) && game.rounds[tab].categories.length < 8) {
+        game.rounds[tab].categories.push(category());
+        game.state.history = [];
+        changed();
+        render();
+      }
+    },
+    'remove-category': (_, b) => {
+      const r = tab,
+        c = Number(b.dataset.c);
+      if (game.rounds[r].categories.length <= 1) return;
+      confirmPage('Remove this category?', 'This removes the category and its five clues from this round.', () => {
+        game.rounds[r].categories.splice(c, 1);
+        game.state.history = [];
+        changed();
+        render();
+      }, 'Remove category');
+    },
+    'edit-clue': (_, b) => clueEditor(Number(b.dataset.c), Number(b.dataset.row)),
+    'edit-final': () => clueEditor(null, null, true),
+    'add-team': () => {
+      if (game.teams.length < 10) {
+        game.teams.push({
+          id: uid(),
+          name: 'Team ' + (game.teams.length + 1),
+          color: palette[game.teams.length],
+          score: 0
+        });
+        changed();
+        render();
+      }
+    },
+    'remove-team': (_, b) => {
+      if (game.teams.length <= 1) return;
+      const t = game.teams.find(t => t.id === b.dataset.id);
+      confirmPage('Remove ' + t.name + '?', 'This team and its score will be removed. Undo history and Final Jeopardy wagers will be cleared.', () => {
+        game.teams = game.teams.filter(team => team.id !== t.id);
+        game.state.history = [];
+        delete game.state.finalSession;
+        delete game.state.active;
+        changed();
+        render();
+      }, 'Remove team');
+    },
+    'new-game': async () => {
+      await persist();
+      game = newGame();
+      await storage.put('games', clone(game));
+      closeModal();
+      mode = 'editor';
+      tab = 0;
+      render();
+    },
+    'open-game': (_, b) => switchGame(storage.games.get(b.dataset.id)),
+    'duplicate-game': async (_, b) => {
+      await persist();
+      const g = clone(storage.games.get(b.dataset.id));
+      g.id = uid();
+      g.title += ' (copy)';
+      g.createdAt = g.updatedAt = Date.now();
+      delete g.sample;
+      g.state.history = [];
+      await storage.put('games', g);
+      await switchGame(g);
+      toast('Game duplicated.');
+    },
+    'delete-game': (_, b) => {
+      const id = b.dataset.id,
+        g = storage.games.get(id);
+      confirmPage('Delete this game?', `Delete “${g.title}” and its saved session? This cannot be undone.`, async () => {
+        await persist();
+        await storage.remove('games', id);
+        if (game.id === id) {
+          game = clone([...storage.games.values()][0] || newGame());
+          if (!storage.games.size) await storage.put('games', clone(game));
+          mode = 'editor';
+          tab = 0;
+        }
+        await collectMedia();
+        render();
+        await library();
+      }, 'Delete game');
+    },
+    'export': () => exportGame(),
+    'import': () => $('#importFile').click(),
+    'remove-media': async (_, b) => {
+      if (!editorContext) return;
+      editorContext.clue[b.dataset.kind + 'Id'] = null;
+      changed();
+      await refreshEditorPanel();
+    },
+    'play': () => {
+      closeModal();
+      mode = 'play';
+      render();
+    },
+    'editor': () => {
+      mode = 'editor';
+      closeModal();
+      render();
+    },
+    'open-clue': (_, b) => openClue(Number(b.dataset.c), Number(b.dataset.row)),
+    'close-clue': () => finishClue(),
+    'reveal': () => reveal(),
+    'score-correct': (_, b) => scoreClue(b.dataset.id, true),
+    'score-wrong': (_, b) => scoreClue(b.dataset.id, false),
+    'undo': () => undo(),
+    'adjust-score': (_, b) => adjustScore(b.dataset.id),
+    'next-round': () => advanceRound(),
+    'begin-round': () => {
+      game.state.transition = null;
+      changed();
+      render();
+    },
+    'play-again': () => resetGame(),
+    'timer': () => {
+      const f = finalData();
+      if (f.remaining === 0) f.remaining = 30;
+      f.timerRunning = !f.timerRunning;
+      changed();
+      render();
+    },
+    'final-reveal': () => revealFinal(),
+    'final-right': (_, b) => judgeFinal(b.dataset.id, true),
+    'final-wrong': (_, b) => judgeFinal(b.dataset.id, false),
+    'change-final': (_, b) => {
+      const f = finalData(),
+        id = b.dataset.id,
+        t = game.teams.find(t => t.id === id);
+      if (!Object.hasOwn(f.results, id)) return;
+      action(t.name + ' final judgment cleared', () => {
+        t.score -= f.results[id] ? f.wagers[id] : -f.wagers[id];
+        delete f.results[id];
+      });
+      render();
+    },
+    'finish-final': () => {
+      const f = finalData();
+      if (Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id))) goRound(3, false);
+    }
+  };
+  on(document, 'click', '[data-action]', (e, b) => {
+    if (b.disabled) return;
+    return actions[b.dataset.action]?.(e, b);
+  });
+  on(app, 'input', '[data-field="title"]', (e, b) => {
+    game.title = b.value;
+    changed();
+  });
+  on(app, 'input', '[data-category]', (e, b) => {
+    game.rounds[tab].categories[Number(b.dataset.category)].name = b.value;
+    changed();
+  });
+  on(app, 'input', '[data-final]', (e, b) => {
+    game.final[b.dataset.final] = b.value;
+    changed();
+  });
+  on(app, 'input', '[data-team-name]', (e, b) => {
+    const t = game.teams.find(t => t.id === b.dataset.teamName);
+    if (t) {
+      t.name = b.value;
+      changed();
+    }
+  });
+  on(app, 'change', '[data-team-color]', (e, b) => {
+    const t = game.teams.find(t => t.id === b.dataset.teamColor);
+    if (t && palette.includes(b.value)) {
+      t.color = b.value;
+      changed();
+    }
+  });
+  on(modalRoot, 'input', '[data-clue-field]', (e, b) => {
+    if (editorContext) {
+      editorContext.clue[b.dataset.clueField] = b.type === 'checkbox' ? b.checked : b.value;
+      changed();
+    }
+  });
+  on(modalRoot, 'change', '[data-upload]', async (e, input) => {
+    const file = input.files[0],
+      ctx = editorContext;
+    if (!file || !ctx) return;
+    const kind = input.dataset.upload;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (kind === 'audio' && (file.type.startsWith('video/') || ['mp4', 'mov', 'm4v'].includes(ext)) && ext !== 'webm') {
+      $('#editorError').textContent = 'Choose an audio file. Video files are not supported in the audio slot.';
+      return;
+    }
+    if (kind === 'image' && !file.type.startsWith('image/') && !['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'bmp', 'ico', 'heic', 'heif'].includes(ext)) {
+      $('#editorError').textContent = 'Choose a browser-supported image file.';
+      return;
+    }
+    if (kind === 'audio' && file.type.startsWith('video/') && ext === 'webm') {
+      $('#editorError').textContent = 'This WebM file is identified as video. Choose an audio-only WebM file instead.';
+      return;
+    }
+    const id = uid();
+    const write = storage.put('media', {
+      id,
+      blob: file,
+      name: file.name,
+      type: file.type
+    });
+    ctx.clue[kind + 'Id'] = id;
+    changed();
+    await write;
+    if (ctx === editorContext) await refreshEditorPanel();
+  });
+  on(clueRoot, 'input', '#dailyWager', (e, b) => {
+    if (game.state.active) {
+      game.state.active.wager = num(b.value);
+      changed();
+    }
+  });
+  on(app, 'change', '#roundJump', (e, b) => {
+    const value = b.value;
+    if (!value) return;
+    if (value === 'reset') {
+      b.value = '';
+      resetGame();
+    } else goRound(Number(value), false);
+  });
+  on(app, 'input', '[data-final-wager]', (e, b) => {
+    const f = finalData();
+    const value = Number(b.value);
+    if (Number.isSafeInteger(value) && value >= 0) f.wagers[b.dataset.finalWager] = value;
+    changed();
+  });
+  app.addEventListener('submit', e => {
+    if (e.target.id === 'finalWagerForm') {
+      e.preventDefault();
+      lockFinalWagers();
+    }
+  });
+  $('#importFile').addEventListener('change', e => {
+    importGame(e.target.files[0]);
+    e.target.value = '';
+  });
+  let longPressTimer = null,
+    longPressed = false;
+  app.addEventListener('contextmenu', e => {
+    const cell = e.target.closest('.board-cell');
+    if (cell) {
+      e.preventDefault();
+      resetClueMenu(Number(cell.dataset.c), Number(cell.dataset.row));
+    }
+  });
+  app.addEventListener('pointerdown', e => {
+    const cell = e.target.closest('.board-cell');
+    if (cell && e.pointerType !== 'mouse') {
+      longPressed = false;
+      longPressTimer = setTimeout(() => {
+        longPressed = true;
+        resetClueMenu(Number(cell.dataset.c), Number(cell.dataset.row));
+      }, 650);
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(name => app.addEventListener(name, () => clearTimeout(longPressTimer)));
+  app.addEventListener('click', e => {
+    if (longPressed) {
+      e.preventDefault();
+      e.stopPropagation();
+      longPressed = false;
+    }
+  }, true);
+  document.addEventListener('keydown', e => {
+    const editing = e.target.matches('input,textarea,select,[contenteditable="true"]');
+    if (modalRoot.children.length) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (editorContext) {
+          closeModal();
+          render();
+        } else closeModal();
+      } else if (e.key === 'Tab') {
+        const focusable = [...modalRoot.querySelectorAll('button:not(:disabled),input,textarea,select,[href]')].filter(el => el.getClientRects().length);
+        const first = focusable[0],
+          last = focusable.at(-1);
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === $('.modal'))) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
+      return;
+    }
+    if (e.key === 'Escape' && mode === 'play' && game.state.active) {
+      e.preventDefault();
+      finishClue();
+      return;
+    }
+    if (editing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      undo();
+      return;
+    }
+    if (mode !== 'play') return;
+    if (e.key === 'Escape' && game.state.active) {
+      e.preventDefault();
+      finishClue();
+    } else if (e.key.toLowerCase() === 'r') {
+      if (game.state.active) reveal();else if (game.state.round === 2) revealFinal();
+    } else if (e.code === 'Space') {
+      const audio = $('audio', clueRoot) || (game.state.round === 2 ? $('audio', app) : null);
+      if (audio) {
+        e.preventDefault();
+        toggleAudio(audio);
+      }
+    }
+  });
+  // ===== Startup =====
+  (async () => {
+    await storage.init();
+    if (!storage.games.size) {
+      const sample = sampleGame();
+      await storage.put('games', sample);
+    }
+    game = clone([...storage.games.values()].sort((a, b) => b.updatedAt - a.updatedAt)[0]);
+    render();
+  })().catch(error => {
+    app.innerHTML = '<div class="loading">Unable to load the game. Reload this page to try again.</div>';
+    announceError(error);
+  });
+})();
+</script>
+</body>
+</html>
