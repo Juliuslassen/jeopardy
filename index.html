@@ -1666,13 +1666,26 @@ main {
         data: await readAsDataURL(item.blob)
       };
     }
-    const blob = new Blob([JSON.stringify(exported, null, 2)], {
-        type: 'application/json'
-      }),
-      url = URL.createObjectURL(blob);
+    const json = JSON.stringify(exported, null, 2);
+    const filename = ((game.title || 'jeopardy').replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'jeopardy') + '.json';
+    if (window.top !== window && window.claude?.use) {
+      try {
+        const downloads = await window.claude.use('downloads');
+        if (downloads) {
+          await downloads.save({ filename, data: json });
+          $('#downloadNotice').textContent = '';
+          toast('Game exported.');
+          return;
+        }
+      } catch {
+        $('#downloadNotice').textContent = 'The download was declined or blocked. Try again, or open index.html locally to export.';
+        return;
+      }
+    }
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = ((game.title || 'jeopardy').replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 80) || 'jeopardy') + '.json';
+    link.download = filename;
     document.body.append(link);
     let downloadBlocked = false;
     try {
@@ -1684,12 +1697,6 @@ main {
     }
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     if (downloadBlocked || window.top !== window) $('#downloadNotice').textContent = 'Downloads may be blocked inside this embedded view. Open index.html locally to export your game.';
-    try {
-      if (window.claude?.use) {
-        const downloads = await window.claude.use('downloads');
-        void downloads;
-      }
-    } catch {}
     toast('Game export prepared.');
   }
   function normalizeImported(raw) {
