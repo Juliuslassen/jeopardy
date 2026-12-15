@@ -204,32 +204,6 @@ input[type=range] {
 .notice:empty {
   display: none;
 }
-.topbar {
-  padding: 18px clamp(16px,3vw,48px);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  background: #101831;
-}
-.brand {
-  font-family: var(--heading);
-  font-size: 29px;
-  letter-spacing: 1px;
-  color: var(--gold);
-}
-.brand span {
-  color: white;
-}
-.topmeta {
-  font-size: 12px;
-  color: var(--muted);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  margin-left: 20px;
-}
 .save {
   font-size: 12px;
   color: var(--green);
@@ -247,60 +221,6 @@ input[type=range] {
 main {
   min-width: 0;
 }
-.editor {
-  max-width: 1600px;
-  margin: auto;
-  padding: 34px clamp(16px,3vw,48px) 36px;
-}
-.hero {
-  margin-bottom: 30px;
-  gap: 24px;
-}
-.title-input {
-  font-family: var(--heading);
-  font-weight: 400;
-  letter-spacing: .7px;
-  font-size: clamp(30px,3.8vw,48px);
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 4px 0;
-  max-width: 760px;
-  min-height: 60px;
-}
-.title-input:hover,.title-input:focus {
-  border-bottom-color: #536383;
-}
-.hero-copy {
-  flex: 1;
-  min-width: 220px;
-}
-.hero-copy p {
-  font-size: 14px;
-  margin: 6px 0 0;
-  color: var(--muted);
-}
-.tabs {
-  display: flex;
-  gap: 6px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 22px;
-  overflow-x: auto;
-  padding-bottom: 0;
-}
-.tab {
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  white-space: nowrap;
-  color: var(--muted);
-  padding: 14px 18px;
-}
-.tab.active {
-  border-bottom-color: var(--gold);
-  color: var(--gold);
-  background: #192340;
-}
 .sectionbar {
   margin-bottom: 18px;
 }
@@ -315,115 +235,6 @@ main {
   font-size: 13px;
   margin: 5px 0 0;
   color: var(--muted);
-}
-.grid-scroll {
-  overflow-x: auto;
-  max-width: 100%;
-  padding-bottom: 10px;
-  overscroll-behavior-x: contain;
-}
-.edit-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols),minmax(145px,1fr));
-  min-width: calc(var(--cols)*160px);
-  gap: 10px;
-}
-.category-editor {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  background: #1b284b;
-  padding: 7px;
-  border-radius: 8px;
-}
-.category-editor input {
-  font-size: 16px;
-  text-align: center;
-  font-weight: 800;
-  text-transform: uppercase;
-  border: 0;
-  background: transparent;
-  padding: 8px 3px;
-}
-.category-editor button {
-  padding: 4px;
-  min-width: 44px;
-  flex-shrink: 0;
-  min-height: 44px;
-  background: transparent;
-  border: 0;
-  color: #a6b0cb;
-}
-.clue-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: left;
-  background: #f4f5fb;
-  border: 0;
-  border-radius: 7px;
-  padding: 13px 14px;
-  min-height: 125px;
-  color: #152246;
-  position: relative;
-  overflow: hidden;
-}
-.clue-card:hover {
-  background: white;
-  box-shadow: inset 0 0 0 2px var(--gold);
-}
-.card-value {
-  font-family: var(--heading);
-  font-size: 25px;
-  line-height: 1;
-  color: #9a6b18;
-  letter-spacing: .6px;
-}
-.card-text {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.5;
-  margin: 10px 0 8px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.card-meta {
-  font-size: 10px;
-  letter-spacing: .5px;
-  color: #5a6680;
-  margin-top: auto;
-  min-height: 12px;
-}
-.card-meta b {
-  color: #8e5e0e;
-}
-.empty .card-text {
-  color: #81899d;
-}
-.editor-footer {
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.editor-footer p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-.key {
-  border: 1px solid #435170;
-  padding: 3px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-}
-.team-summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 .dot {
   display: inline-block;
@@ -483,6 +294,83 @@ main {
   padding: 14px 24px;
   flex-wrap: wrap;
 }
+.play-header,.edit-toolbar,.play-help {
+  flex-shrink: 0;
+}
+.header-title {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.header-controls {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+.edit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.switch-track {
+  width: 32px;
+  height: 18px;
+  border-radius: 12px;
+  background: #56617c;
+  padding: 3px;
+}
+.switch-track::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.edit-toggle[aria-pressed=true] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.edit-toggle[aria-pressed=true] .switch-track {
+  background: #9a6b18;
+}
+.edit-toggle[aria-pressed=true] .switch-track::before {
+  transform: translateX(14px);
+  background: var(--gold);
+}
+.edit-state {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.edit-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  border-block: 1px solid var(--line);
+}
+.toolbar-title {
+  flex: 1 1 220px;
+}
+.edit-toolbar>.row {
+  gap: 6px;
+}
+.edit-toolbar button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.final-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px;
+}
+.play-help button {
+  margin-left: 12px;
+  padding: 4px 8px;
+}
 .play-title {
   font-size: 15px;
   max-width: 48vw;
@@ -527,6 +415,75 @@ main {
   letter-spacing: .7px;
   text-shadow: 2px 3px #050b45;
   overflow-wrap: anywhere;
+}
+.editing .board-category {
+  position: relative;
+  padding: 8px 34px 8px 4px;
+}
+.board-category input {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 8px 2px;
+  text-align: center;
+  font: inherit;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  letter-spacing: inherit;
+}
+.board-category input:hover,.board-category input:focus {
+  border-color: #6876d0;
+}
+.remove-category {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font: 20px var(--ui);
+}
+.card-markers {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 5px;
+  font: 13px var(--ui);
+  color: #ffe28c;
+  text-shadow: none;
+}
+.editing .board-cell.used {
+  color: #b49b55;
+}
+.editing .board-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px 8px 6px;
+  font-size: clamp(34px,4vw,70px);
+}
+.editing.questions-shown .board-cell {
+  font-size: clamp(22px,1.8vw,32px);
+}
+.card-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 12px/1.35 var(--ui);
+  color: var(--white);
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+.card-markers {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  left: 7px;
+  font-size: 11px;
 }
 .board-cell {
   background: #101eb3;
@@ -822,8 +779,7 @@ main {
 }
 .overlay {
   position: fixed;
-  inset: 0;
-  bottom: var(--score-height,110px);
+  inset: var(--clue-top,88px) 0 var(--score-height,110px);
   z-index: 30;
   background: #101b9b;
   display: flex;
@@ -1001,49 +957,9 @@ main {
     scroll-behavior: auto!important;
   }
 }
-@media(min-width:1600px) {
-  .clue-card {
-    min-height: 145px;
-  }
-  .card-text {
-    font-size: 14px;
-  }
-}
 @media(max-width:700px) {
-  .topbar {
-    padding: 12px 16px;
-  }
-  .topmeta {
-    display: none;
-  }
-  .topbar .row {
-    gap: 7px;
-  }
-  .topbar button {
-    font-size: 13px;
-    padding: 10px;
-  }
-  .editor {
-    padding-top: 23px;
-  }
-  .hero {
-    margin-bottom: 22px;
-  }
-  .hero>.row {
-    width: 100%;
-  }
-  .hero .primary {
-    flex: 1;
-  }
-  .tab {
-    padding: 13px 12px;
-    font-size: 14px;
-  }
   .sectionbar {
     align-items: flex-start;
-  }
-  .edit-grid {
-    gap: 8px;
   }
   .team-row {
     grid-template-columns: 1fr auto;
@@ -1065,8 +981,11 @@ main {
     border-radius: 0;
     padding: 20px;
   }
-  .play-header {
+  .play-header,.edit-toolbar {
     padding: 12px;
+  }
+  .edit-toolbar>label {
+    flex: 1 1 160px;
   }
   .play-title {
     max-width: 85vw;
@@ -1132,9 +1051,6 @@ main {
   .overlay {
     bottom: var(--score-height,100px);
   }
-  .editor-footer {
-    gap: 18px;
-  }
   .score-form {
     grid-template-columns: 1fr;
   }
@@ -1172,8 +1088,8 @@ main {
   const palette = ['#7cbaff', '#f8c962', '#e69aca', '#8be0b2', '#bfafff', '#ffab7b', '#8ddbe5', '#ec9b9f', '#c4d78e', '#c5cce4'];
   const labels = ['Jeopardy!', 'Double Jeopardy!', 'Final Jeopardy!', 'Final standings'];
   let game,
-    mode = 'editor',
-    tab = 0,
+    editMode = false,
+    showQuestions = false,
     saveTimer,
     toastTimer,
     modalCleanup,
@@ -1184,6 +1100,12 @@ main {
     modalToken = 0,
     rendering = 0,
     saveRevision = 0;
+  try {
+    editMode = localStorage.getItem('jeopardy-edit-mode') === 'true';
+  } catch {}
+  try {
+    showQuestions = localStorage.getItem('jeopardy-show-questions') === 'true';
+  } catch {}
   const app = $('#app'),
     modalRoot = $('#modalRoot'),
     clueRoot = $('#clueRoot');
@@ -1250,7 +1172,14 @@ main {
         this.db.onversionchange = () => this.fallback();
         for (const name of ['games', 'media']) {
           const values = await this.request(name, 'readonly', store => store.getAll());
-          values.forEach(value => this[name].set(value.id, value));
+          values.forEach(value => {
+            if (name === 'games') value.rounds.forEach(r => r.categories.forEach(c => c.clues.forEach(cl => {
+              cl.duel = !!cl.duel;
+              cl.duelLoserPays = cl.duel && !!cl.duelLoserPays;
+              if (cl.duel) cl.dailyDouble = false;
+            })));
+            this[name].set(value.id, value);
+          });
         }
       } catch {
         this.fallback();
@@ -1327,6 +1256,8 @@ main {
     imageId: null,
     audioId: null,
     dailyDouble: false,
+    duel: false,
+    duelLoserPays: false,
     used: false
   });
   const category = (name = 'New category') => ({
@@ -1394,6 +1325,11 @@ main {
     g.rounds[0].categories[2].clues[3].dailyDouble = true;
     g.rounds[1].categories[1].clues[2].dailyDouble = true;
     g.rounds[1].categories[5].clues[3].dailyDouble = true;
+    Object.assign(g.rounds[1].categories[4].clues[1], {
+      duel: true,
+      text: 'Rock, paper, scissors — best of three!',
+      answer: 'Each team chooses one player. Throw on “shoot”; tied throws are replayed. First player to win two throws wins the Duel.'
+    });
     g.final = {
       category: 'WORLD LANDMARKS',
       text: 'Completed in 1931, this New York City skyscraper was the world’s tallest building until the World Trade Center’s North Tower surpassed it in 1970.',
@@ -1421,11 +1357,16 @@ main {
   }
   // ===== Modal, focus and object URL lifecycle =====
   function closeModal() {
+    const context = editorContext;
     modalToken++;
     modalCleanup?.();
     modalCleanup = null;
     modalRoot.innerHTML = '';
     editorContext = null;
+    if (context && game) {
+      render();
+      lastFocus = context.isFinal ? $('[data-action="edit-final"]') : $(`.board-cell[data-c="${context.c}"][data-row="${context.row}"]`);
+    }
     lastFocus?.isConnected && lastFocus.focus();
     lastFocus = null;
   }
@@ -1570,19 +1511,19 @@ main {
       }
     } else audio.pause();
   }
-  // ===== Editor and library =====
+  // ===== Shared board and editing panels =====
   function render() {
     const token = ++rendering;
     clearInterval(timerInterval);
     stopOverlay();
     app._mediaCleanup?.();
     app._mediaCleanup = null;
-    document.body.style.overflowY = mode === 'play' ? 'hidden' : '';
-    app.innerHTML = mode === 'editor' ? editorHTML() : playHTML();
-    if (mode === 'play') {
-      measureScoreboard();
+    document.body.style.overflowY = 'hidden';
+    app.innerHTML = playHTML();
+    measureScoreboard();
+    if (!editMode) {
       if (game.state.active) renderClue();
-      if (game.state.round === 2) {
+      if (game.state.round === 2 && game.state.transition == null) {
         const f = finalData();
         attachMedia(app, game.final).then(cleanup => {
           if (token !== rendering) cleanup();else app._mediaCleanup = cleanup;
@@ -1591,20 +1532,34 @@ main {
       }
     }
   }
-  function editorHTML() {
-    const r = Number.isInteger(tab) ? game.rounds[tab] : null;
-    return `<header class="topbar"><div><span class="brand">JEOPARDY<span>!</span></span><span class="topmeta">Your living room. Your game show.</span></div><div class="row"><span class="save">${storage.memory ? 'In memory' : 'Saved'}</span>${button('▤ My games', 'library', 'ghost')}${button('How to play', 'help', 'ghost')}${button('⛶ Fullscreen', 'fullscreen', 'ghost')}</div></header><main class="editor"><div class="hero row spread"><div class="hero-copy"><div class="row"><span class="eyebrow">The host’s desk</span>${game.sample ? '<span class="badge gold">Sample game</span>' : ''}</div><input class="title-input" aria-label="Game title" data-field="title" value="${esc(game.title)}" maxlength="160"><p>Set the clues. Gather your teams. Make a night of it.</p></div><div class="row">${button('↓ Export', 'export', 'ghost')}${button('↑ Import', 'import', 'ghost')}${button('▶ Play game', 'play', 'primary')}</div></div><nav class="tabs" aria-label="Editor sections">${[0, 1, 'final', 'teams'].map((t, i) => `<button class="tab ${tab === t ? 'active' : ''}" data-action="tab" data-tab="${t}" aria-current="${tab === t ? 'page' : 'false'}">${['01 · Jeopardy', '02 · Double Jeopardy', '03 · Final Jeopardy', 'Teams · ' + game.teams.length][i]}</button>`).join('')}</nav>${r ? roundEditorHTML(r) : tab === 'final' ? finalEditorHTML() : teamsEditorHTML()}<footer class="editor-footer row spread"><div class="team-summary"><span class="small muted">Tonight’s teams</span>${game.teams.map(t => `<span class="dot" style="--team:${t.color}" title="${esc(t.name)}"></span>`).join('')}${button('Manage →', 'teams', 'ghost small')}</div><p>Made for a big screen & good company. <span class="key">Esc</span> close · <span class="key">R</span> reveal · <span class="key">Space</span> audio</p></footer></main>`;
+  function toggleEdit() {
+    closeModal();
+    if (!editMode) {
+      if (game.state.active) {
+        action('Clue closed for editing', () => delete game.state.active);
+        stopOverlay();
+      }
+      if (game.state.finalSession?.timerRunning) {
+        game.state.finalSession.timerRunning = false;
+        changed();
+      }
+    }
+    editMode = !editMode;
+    try {
+      localStorage.setItem('jeopardy-edit-mode', String(editMode));
+    } catch {}
+    render();
+    $('[data-action="toggle-edit"]')?.focus();
   }
-  function roundEditorHTML(round) {
-    return `<div class="sectionbar row spread"><div><h2>Your board, your rules.</h2><p>Click a card to edit its clue and response. Category names are editable.</p></div>${button('＋ Add category', 'add-category', 'ghost small', round.categories.length >= 8 ? 'disabled' : '')}</div><div class="grid-scroll"><div class="edit-grid" style="--cols:${round.categories.length}">${round.categories.map((cat, c) => `<div class="category-editor"><input aria-label="Category ${c + 1} name" data-category="${c}" maxlength="100" value="${esc(cat.name)}"><button data-action="remove-category" data-c="${c}" aria-label="Remove category ${c + 1}" ${round.categories.length <= 1 ? 'disabled' : ''}>×</button></div>`).join('')}${Array.from({
-      length: 5
-    }, (_, row) => round.categories.map((cat, c) => {
-      const clue = cat.clues[row];
-      return `<button class="clue-card ${!clue.text ? 'empty' : ''}" data-action="edit-clue" data-c="${c}" data-row="${row}" aria-label="Edit ${esc(cat.name)}, ${valueFor(tab, row)}"><span class="row spread"><span class="card-value">${valueFor(tab, row)}</span>${clue.used ? '<span class="small">✓</span>' : ''}</span><span class="card-text">${esc(clue.text || '＋ Add a clue')}</span><span class="card-meta">${clue.dailyDouble ? '<b>★ DAILY DOUBLE</b> ' : ''}${clue.imageId ? '▧ IMAGE ' : ''}${clue.audioId ? '♫ AUDIO' : ''}</span></button>`;
-    }).join('')).join('')}</div></div><p class="muted small" style="margin:12px 0 0">${round.categories.length} categories · ${round.categories.length * 5} clues · Values are set automatically${tab === 1 ? ' at double points' : ''}. <span style="color:var(--gold)">★</span> Daily Doubles are hidden during play.</p>`;
+  function editToolbarHTML() {
+    const r = game.state.round;
+    return `<section class="edit-toolbar" aria-label="Game editing tools"><label class="toolbar-title">Game title<input data-field="title" value="${esc(game.title)}" maxlength="160"></label><label>Round<select id="editRound" aria-label="Round to edit and play">${labels.slice(0, 3).map((label, i) => `<option value="${i}" ${r === i ? 'selected' : ''}>${label}</option>`).join('')}${r === 3 ? '<option value="3" selected>Final standings</option>' : ''}</select></label><div class="row">${button('Teams', 'teams', 'ghost')}${button('Saved games', 'library', 'ghost')}${button('↓ Export', 'export', 'ghost')}${button('↑ Import', 'import', 'ghost')}${button('Reset game', 'reset-game', 'ghost danger')}${button('How to play', 'help', 'ghost')}</div><span class="save">${storage.memory ? 'In memory' : 'Saved'}</span>${game.sample ? '<span class="badge gold">Sample game</span>' : ''}</section>`;
+  }
+  function teamsPanel() {
+    openModal(`<div class="modal-head"><h2 id="dialogTitle">Teams</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close teams"')}</div>${teamsEditorHTML()}`);
   }
   function finalEditorHTML() {
-    return `<div class="sectionbar"><h2>One last chance to change the game.</h2><p>Final Jeopardy is optional. Leave the clue blank to finish after round two.</p></div><div class="form-card stack"><label>Final category<input data-final="category" value="${esc(game.final.category)}" maxlength="160"></label><div><span class="badge gold">${game.final.text ? 'Final Jeopardy enabled' : 'Optional final round'}</span></div><p class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(game.final.text || 'Add one memorable final clue, a response, and optional media.')}</p>${button('Edit final clue →', 'edit-final', 'primary')}</div>`;
+    return `<div class="sectionbar"><h2>One last chance to change the game.</h2><p>Final Jeopardy is optional. Leave the clue blank to finish after round two.</p></div><div class="form-card stack"><label>Final category<input data-final="category" value="${esc(game.final.category)}" maxlength="160"></label><div><span class="badge gold">${game.final.text ? 'Final Jeopardy enabled' : 'Optional final round'}</span></div><p class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">${showQuestions ? esc(game.final.text || 'Add one memorable final clue, a response, and optional media.') : (game.final.text.trim() ? 'ready' : 'empty')}</p>${button('Edit final clue →', 'edit-final', 'primary')}</div>`;
   }
   function teamsEditorHTML() {
     return `<div class="sectionbar row spread"><div><h2>Meet the contestants.</h2><p>1–10 teams. Scores and team colors are saved with this game.</p></div>${button('＋ Add team', 'add-team', 'primary', game.teams.length >= 10 ? 'disabled' : '')}</div><div class="form-card">${game.teams.map(t => `<div class="team-row"><label>Team name<input data-team-name="${t.id}" value="${esc(t.name)}" maxlength="60"></label><label>Team color<select data-team-color="${t.id}">${palette.map((color, i) => `<option value="${color}" ${color === t.color ? 'selected' : ''}>${['Sky blue', 'Golden yellow', 'Pink', 'Mint green', 'Lavender', 'Peach', 'Aqua', 'Rose', 'Sage', 'Silver'][i]}</option>`).join('')}</select></label>${button('Remove', 'remove-team', 'ghost danger', `data-id="${t.id}" ${game.teams.length <= 1 ? 'disabled' : ''}`)}</div>`).join('')}</div>`;
@@ -1617,20 +1572,18 @@ main {
     await persist();
     closeModal();
     game = clone(next);
-    tab = 0;
-    mode = 'editor';
     render();
   }
   async function clueEditor(c, row, isFinal = false) {
-    const clue = isFinal ? game.final : game.rounds[tab].categories[c].clues[row];
+    const clue = isFinal ? game.final : game.rounds[game.state.round].categories[c].clues[row];
     const context = {
       clue,
-      r: tab,
+      r: game.state.round,
       c,
       row,
       isFinal
     };
-    openModal(`<div class="modal-head"><div><div class="eyebrow">${isFinal ? 'The final clue' : esc(game.rounds[tab].categories[c].name) + ' · ' + valueFor(tab, row)}</div><h2 id="dialogTitle">Make it a good one.</h2><p>Edits save automatically as you type.</p></div>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close clue editor"')}</div><div class="stack"><label>Clue shown to players<textarea data-clue-field="text" placeholder="This is the clue the players will see…">${esc(clue.text)}</textarea></label><label>Correct response<textarea data-clue-field="answer" placeholder="What is…?">${esc(clue.answer)}</textarea></label>${!isFinal ? `<label class="check"><input type="checkbox" data-clue-field="dailyDouble" ${clue.dailyDouble ? 'checked' : ''}>★ Make this a Daily Double</label>` : ''}${['image', 'audio'].map(kind => `<div class="media-editor"><div class="row spread"><strong>${kind === 'image' ? '▧ Image' : '♫ Audio'}</strong>${clue[kind + 'Id'] ? button('Remove', 'remove-media', 'ghost danger small', `data-kind="${kind}"`) : ''}</div><div data-media="${kind}"></div><label class="small" style="margin-top:12px">${clue[kind + 'Id'] ? 'Replace file' : 'Choose a file'}<input type="file" data-upload="${kind}" accept="${kind === 'image' ? 'image/*,.jpg,.jpeg,.png,.gif,.webp,.svg,.avif,.bmp,.ico,.heic,.heif' : 'audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.webm,.weba,.aif,.aiff'}"></label>${kind === 'audio' ? '<span class="small muted">Audio only. Playback support depends on this browser.</span>' : ''}</div>`).join('')}<div class="inline-error" role="status" id="editorError"></div></div><div class="modal-foot">${button('Done', 'editor-done', 'primary')}</div>`, true);
+    openModal(`<div class="modal-head"><div><div class="eyebrow">${isFinal ? 'The final clue' : esc(game.rounds[game.state.round].categories[c].name) + ' · ' + valueFor(game.state.round, row)}</div><h2 id="dialogTitle">Make it a good one.</h2><p>Edits save automatically as you type.</p></div>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close clue editor"')}</div><div class="stack"><label><span id="clueTextLabel">${clue.duel && !isFinal ? 'Challenge shown to players' : 'Clue shown to players'}</span><textarea data-clue-field="text" placeholder="This is the clue the players will see…">${esc(clue.text)}</textarea></label><label><span id="clueAnswerLabel">${clue.duel && !isFinal ? 'Rules / notes for the host' : 'Correct response'}</span><textarea data-clue-field="answer" placeholder="What is…?">${esc(clue.answer)}</textarea></label>${!isFinal ? `<div class="row"><label class="check"><input type="checkbox" data-clue-field="dailyDouble" ${clue.dailyDouble ? 'checked' : ''}>★ Make this a Daily Double</label><label class="check"><input type="checkbox" data-clue-field="duel" ${clue.duel ? 'checked' : ''}>⚔ Make this a Duel (two teams battle)</label></div><label class="check" id="duelLoserOption" ${clue.duel ? '' : 'hidden'}><input type="checkbox" data-clue-field="duelLoserPays" ${clue.duelLoserPays ? 'checked' : ''}>Loser loses the points too</label>` : ''}${['image', 'audio'].map(kind => `<div class="media-editor"><div class="row spread"><strong>${kind === 'image' ? '▧ Image' : '♫ Audio'}</strong>${clue[kind + 'Id'] ? button('Remove', 'remove-media', 'ghost danger small', `data-kind="${kind}"`) : ''}</div><div data-media="${kind}"></div><label class="small" style="margin-top:12px">${clue[kind + 'Id'] ? 'Replace file' : 'Choose a file'}<input type="file" data-upload="${kind}" accept="${kind === 'image' ? 'image/*,.jpg,.jpeg,.png,.gif,.webp,.svg,.avif,.bmp,.ico,.heic,.heif' : 'audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.webm,.weba,.aif,.aiff'}"></label>${kind === 'audio' ? '<span class="small muted">Audio only. Playback support depends on this browser.</span>' : ''}</div>`).join('')}<div class="inline-error" role="status" id="editorError"></div></div><div class="modal-foot">${!isFinal && clue.used ? button('Mark as unused', 'mark-unused', 'ghost') : ''}${button('Done', 'editor-done', 'primary')}</div>`, true);
     editorContext = context;
     const token = modalToken;
     const cleanup = await attachMedia($('.modal'), clue, true);
@@ -1639,7 +1592,6 @@ main {
   async function refreshEditorPanel() {
     const ctx = editorContext;
     if (!ctx) return;
-    render();
     await clueEditor(ctx.c, ctx.row, ctx.isFinal);
   }
   // ===== Export/import, self-contained media without network fetch =====
@@ -1715,7 +1667,9 @@ main {
               ...blankClue(),
               text: String(cl.text || ''),
               answer: String(cl.answer || ''),
-              dailyDouble: !!cl.dailyDouble,
+              dailyDouble: !!cl.dailyDouble && !cl.duel,
+              duel: !!cl.duel,
+              duelLoserPays: !!cl.duel && !!cl.duelLoserPays,
               used: !!cl.used,
               imageId: typeof cl.imageId === 'string' ? cl.imageId : null,
               audioId: typeof cl.audioId === 'string' ? cl.audioId : null
@@ -1774,8 +1728,6 @@ main {
       await persist();
       game = g;
       await storage.put('games', clone(g));
-      mode = 'editor';
-      tab = 0;
       closeModal();
       render();
       toast('Imported as a new saved game.');
@@ -1837,22 +1789,27 @@ main {
   }
   function playHTML() {
     const r = game.state.round;
-    return `<main class="play-shell"><header class="play-header"><div><p class="play-title">${esc(game.title || 'Untitled game')}</p><span class="round-label">${labels[r]}</span></div><div class="row">${button('← Editor', 'editor', 'ghost')}${button('↶ Undo', 'undo', 'ghost', game.state.history.length ? '' : 'disabled')}<select id="roundJump" aria-label="Jump to round" style="width:auto"><option value="">Round menu</option><option value="0">Jeopardy!</option><option value="1">Double Jeopardy!</option>${game.final.text.trim() ? '<option value="2">Final Jeopardy!</option>' : ''}<option value="3">Final standings</option><option value="reset">Reset game…</option></select>${r < 2 ? button('Next round →', 'next-round', 'ghost') : ''}${button('⛶', 'fullscreen', 'ghost', 'aria-label="Fullscreen"')}</div></header>${game.state.transition !== undefined && game.state.transition !== null ? transitionHTML() : r < 2 ? boardHTML() : r === 2 ? finalHTML() : winnerHTML()}${r < 2 ? '<p class="play-help">Pick a value to play. Right-click or long-press a cell to reset it. R reveals · Space plays audio · Esc closes.</p>' : ''}${scoreboardHTML()}</main>`;
+    const content = editMode ? (r < 2 ? boardHTML() : r === 2 ? `<section class="final-editor">${finalEditorHTML()}</section>` : winnerHTML()) : game.state.transition != null ? transitionHTML() : r < 2 ? boardHTML() : r === 2 ? finalHTML() : winnerHTML();
+    return `<main class="play-shell ${editMode ? 'editing' : ''} ${editMode && showQuestions ? 'questions-shown' : ''}"><header class="play-header"><div class="header-title"><p class="play-title">${esc(game.title || 'Untitled game')}</p><span class="round-label">${labels[r]}</span></div><div class="row header-controls">${editMode ? button(`<span class="switch-track" aria-hidden="true"></span>${showQuestions ? 'Hide questions' : 'Show questions'}`, 'toggle-questions', 'edit-toggle', `aria-pressed="${showQuestions}"`) : ''}${button('↶ Undo', 'undo', 'ghost', game.state.history.length ? '' : 'disabled')}${r < 2 ? button('Next round →', 'next-round', 'ghost') : ''}${button('⛶', 'fullscreen', 'ghost', 'aria-label="Fullscreen"')}${button(`<span class="switch-track" aria-hidden="true"></span>Edit <span class="edit-state">${editMode ? 'On' : 'Off'}</span>`, 'toggle-edit', 'edit-toggle', `aria-pressed="${editMode}" aria-label="Edit"`)}</div></header>${editMode ? editToolbarHTML() : ''}${content}${r < 2 ? `<p class="play-help">${editMode ? 'Click a value to edit. empty / ready · ▧ Image · ♫ Audio · ★ Daily Double · ⚔ DUEL. ' + button('＋ Category', 'add-category', 'ghost small', game.rounds[r].categories.length >= 8 ? 'disabled' : '') : 'Pick a value to play. Right-click or long-press a cell to reset it. R reveals · Space plays audio · Esc closes.'}</p>` : ''}${scoreboardHTML()}</main>`;
   }
   function boardHTML() {
     const r = game.state.round,
       round = game.rounds[r];
-    return `<div class="board-wrap"><div class="board" style="--cols:${round.categories.length}">${round.categories.map(cat => `<div class="board-category">${esc(cat.name)}</div>`).join('')}${Array.from({
+    return `<div class="board-wrap" role="region" aria-label="${esc(labels[r])} board" tabindex="0"><div class="board" style="--cols:${round.categories.length}">${round.categories.map((cat, c) => `<div class="board-category">${editMode ? `<input aria-label="Category ${c + 1} name" data-category="${c}" maxlength="100" value="${esc(cat.name)}">${button('×', 'remove-category', 'remove-category', `data-c="${c}" aria-label="Remove category ${c + 1}" ${round.categories.length <= 1 ? 'disabled' : ''}`)}` : esc(cat.name)}</div>`).join('')}${Array.from({
       length: 5
     }, (_, row) => round.categories.map((cat, c) => {
       const cl = cat.clues[row];
-      return `<button class="board-cell ${cl.used ? 'used' : ''}" data-action="open-clue" data-c="${c}" data-row="${row}" data-used="${cl.used}" aria-disabled="${cl.used}" aria-label="${esc(cat.name)}, ${valueFor(r, row)}${cl.used ? ', used; right-click to reset' : ''}">${cl.used ? '' : valueFor(r, row)}</button>`;
+      const empty = !cl.text.trim();
+      const markers = editMode ? `<span class="card-markers"><span title="${empty ? 'Empty clue' : 'Ready clue'}">${empty ? 'empty' : 'ready'}</span>${cl.imageId ? '<span title="Image" aria-label="Image">▧</span>' : ''}${cl.audioId ? '<span title="Audio" aria-label="Audio">♫</span>' : ''}${cl.dailyDouble ? '<span title="Daily Double" aria-label="Daily Double">★ DD</span>' : ''}${cl.duel ? '<span title="Duel" aria-label="Duel">⚔ DUEL</span>' : ''}</span>` : '';
+      return `<button class="board-cell ${cl.used ? 'used' : ''}" data-action="${editMode ? 'edit-clue' : 'open-clue'}" data-c="${c}" data-row="${row}" data-used="${cl.used}" aria-disabled="${!editMode && cl.used}" aria-label="${editMode ? 'Edit ' : ''}${esc(cat.name)}, ${valueFor(r, row)}${cl.used ? editMode ? ', used' : ', used; right-click to reset' : ''}">${!cl.used || editMode ? valueFor(r, row) : ''}${editMode && showQuestions ? `<span class="card-text">${esc(cl.text)}</span>` : ''}${markers}</button>`;
     }).join('')).join('')}</div></div>`;
   }
   function measureScoreboard() {
     const noticeHeight = ['#storageNotice', '#downloadNotice'].reduce((sum, id) => sum + $(id).getBoundingClientRect().height, 0);
     document.documentElement.style.setProperty('--notice-height', noticeHeight + 'px');
     requestAnimationFrame(() => {
+      const header = $('.play-header');
+      if (header) document.documentElement.style.setProperty('--clue-top', header.getBoundingClientRect().bottom + 'px');
       const el = $('.scoreboard');
       if (el) document.documentElement.style.setProperty('--score-height', el.getBoundingClientRect().height + 'px');
     });
@@ -1868,13 +1825,15 @@ main {
     return `<section class="round-screen"><div><span class="eyebrow">${next === 1 ? 'Let’s raise the stakes' : 'One final challenge'}</span><h1>${labels[next]}</h1><p>${next === 1 ? 'Double the values. Double the possibilities.' : 'Make your wagers. Everything can change.'}</p>${button('Let’s play →', 'begin-round', 'primary')}</div></section>`;
   }
   function goRound(next, transition = true) {
-    action('Round change', () => {
-      delete game.state.active;
-      game.state.round = next;
-      game.state.transition = transition && next > 0 && next < 3 ? next : null;
-      if (next === 2) finalData();
-    });
+    action('Round change', () => setRound(next, transition));
     render();
+  }
+  function setRound(next, transition = true) {
+    delete game.state.active;
+    if (game.state.finalSession) game.state.finalSession.timerRunning = false;
+    game.state.round = next;
+    game.state.transition = transition && next > 0 && next < 3 ? next : null;
+    if (next === 2) finalData();
   }
   function advanceRound() {
     const r = game.state.round;
@@ -1892,18 +1851,19 @@ main {
   }
   function checkRound() {
     const r = game.state.round;
-    if (r < 2 && game.rounds[r].categories.every(c => c.clues.every(cl => cl.used))) advanceRound();
+    if (!editMode && r < 2 && game.rounds[r].categories.every(c => c.clues.every(cl => cl.used))) advanceRound();
   }
   function openClue(c, row) {
     const r = game.state.round,
       clue = game.rounds[r].categories[c].clues[row];
-    if (clue.used) return;
+    if (editMode || clue.used) return;
     game.state.active = {
       r,
       c,
       row,
-      stage: clue.dailyDouble ? 'wager' : 'clue',
-      team: game.teams[0].id,
+      stage: clue.duel ? 'duel-splash' : clue.dailyDouble ? 'wager' : 'clue',
+      duelTeams: clue.duel ? game.teams.slice(0, 2).map(t => t.id) : [],
+      team: game.teams[0]?.id,
       wager: 0,
       revealed: false,
       wrong: []
@@ -1917,6 +1877,7 @@ main {
       cl = currentClue();
     if (!a || !cl) return;
     const cat = game.rounds[a.r].categories[a.c];
+    if (cl.duel && renderDuelSetup(a, cat)) return;
     if (a.stage === 'wager') {
       const team = game.teams.find(t => t.id === a.team) || game.teams[0];
       const max = Math.max(team.score, a.r === 1 ? 1000 : 500);
@@ -1944,10 +1905,72 @@ main {
     }
     const teams = cl.dailyDouble ? game.teams.filter(t => t.id === a.team) : game.teams;
     const value = cl.dailyDouble ? a.wager : valueFor(a.r, a.row);
-    clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Clue"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${cl.dailyDouble ? 'DAILY DOUBLE · ' : ''}${fmt(value)}</span>${button('Close · Esc', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="clue-text">${esc(cl.text || 'No clue was entered for this space.')}</div><div data-media="image" style="width:100%"></div><div data-media="audio" style="width:100%;display:flex;justify-content:center"></div><div class="answer" ${a.revealed ? '' : 'hidden'}>${esc(cl.answer || 'No response was entered.')}</div></div><div class="overlay-actions"><div class="row" style="justify-content:center">${button(a.revealed ? 'Answer revealed' : 'Reveal answer · R', 'reveal', 'primary', a.revealed ? 'disabled' : '')}${button('No one / Close', 'close-clue', 'ghost')}</div><div class="scoring">${teams.map(t => `<div class="scoring-team"><span><i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span>${button('+' + fmt(value), 'score-correct', 'correct', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}${button('−' + fmt(value), 'score-wrong', 'wrong', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}</div>`).join('')}</div></div></section>`;
+    clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Clue"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${cl.duel ? '⚔ DUEL · ' : cl.dailyDouble ? 'DAILY DOUBLE · ' : ''}${fmt(value)}</span>${button('Close · Esc', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="clue-text">${esc(cl.text || 'No clue was entered for this space.')}</div><div data-media="image" style="width:100%"></div><div data-media="audio" style="width:100%;display:flex;justify-content:center"></div><div class="answer" ${a.revealed ? '' : 'hidden'}>${esc(cl.answer || (cl.duel ? 'No host notes were entered.' : 'No response was entered.'))}</div></div><div class="overlay-actions"><div class="row" style="justify-content:center">${button(a.revealed ? (cl.duel ? 'Notes shown' : 'Answer revealed') : (cl.duel ? 'Show notes · R' : 'Reveal answer · R'), 'reveal', 'primary', a.revealed ? 'disabled' : '')}${cl.duel ? '' : button('No one / Close', 'close-clue', 'ghost')}</div><div class="scoring">${cl.duel ? duelResultsHTML(a, value) : teams.map(t => `<div class="scoring-team"><span><i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span>${button('+' + fmt(value), 'score-correct', 'correct', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}${button('−' + fmt(value), 'score-wrong', 'wrong', `data-id="${t.id}" ${a.wrong.includes(t.id) ? 'disabled' : ''}`)}</div>`).join('')}</div></div></section>`;
     const element = $('.overlay', clueRoot);
     const cleanup = await attachMedia(element, cl);
     if (element !== $('.overlay', clueRoot)) cleanup();else overlayCleanup = cleanup;
+  }
+  function duelTeams(a) {
+    return (a.duelTeams || []).map(id => game.teams.find(t => t.id === id));
+  }
+  function validDuelTeams(a) {
+    const teams = duelTeams(a);
+    return teams.length === 2 && teams.every(Boolean) && teams[0].id !== teams[1].id;
+  }
+  function renderDuelSetup(a, cat) {
+    if (a.stage === 'clue' && validDuelTeams(a)) return false;
+    if (a.stage !== 'duel-splash' && a.stage !== 'duel-teams') {
+      a.stage = 'duel-teams';
+      changed();
+    }
+    const splash = a.stage === 'duel-splash';
+    const options = index => `<option value="">Choose a team</option>${game.teams.map(t => `<option value="${t.id}" ${a.duelTeams?.[index] === t.id ? 'selected' : ''}>${esc(t.name)} · ${fmt(t.score)}</option>`).join('')}`;
+    clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Duel setup"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${fmt(valueFor(a.r, a.row))}</span>${button('Close · Esc', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="dd-title"><span aria-hidden="true">⚔</span> DUEL!</div>${splash ? `<p>Two teams. One challenge.</p>${button('Choose competing teams →', 'duel-continue', 'primary')}` : game.teams.length < 2 ? `<p>A Duel needs at least two teams. Add teams to compete, or close this clue to mark it used.</p><div class="row">${button('Add teams', 'teams', 'primary')}${button('Close clue', 'close-clue', 'ghost')}</div>` : `<form id="duelForm" class="dd-form stack"><label>Team A<select data-duel-team="0">${options(0)}</select></label><label>Team B<select data-duel-team="1">${options(1)}</select></label><p class="small muted" style="margin:0">Pick two different teams. The winner gets ${fmt(valueFor(a.r, a.row))} points.${currentClue().duelLoserPays ? ' The loser loses the same points.' : ''}</p><div id="duelError" class="inline-error" role="status"></div><button type="submit" class="primary">Show challenge →</button></form>`}</div></section>`;
+    clueRoot.querySelectorAll('[data-duel-team]').forEach(select => select.addEventListener('change', () => {
+      a.duelTeams ||= [];
+      a.duelTeams[Number(select.dataset.duelTeam)] = select.value;
+      $('#duelError').textContent = '';
+      changed();
+    }));
+    $('#duelForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!validDuelTeams(a)) {
+        $('#duelError').textContent = 'Choose two different teams.';
+        return;
+      }
+      a.stage = 'clue';
+      changed();
+      renderClue();
+    });
+    return true;
+  }
+  function duelResultsHTML(a, value) {
+    return duelTeams(a).map(t => button(`${esc(t.name)} wins · +${fmt(value)}`, 'duel-win', 'correct', `data-id="${t.id}"`)).join('') + button('Draw / no points', 'duel-draw', 'ghost');
+  }
+  function scoreDuel(winnerId = null) {
+    const a = game.state.active, cl = currentClue();
+    if (!a || !cl?.duel || a.stage !== 'clue' || !validDuelTeams(a)) return;
+    const teams = duelTeams(a), value = valueFor(a.r, a.row);
+    if (winnerId !== null && !teams.some(t => t.id === winnerId)) return;
+    const changes = winnerId === null ? [] : [
+      { team: teams.find(t => t.id === winnerId), delta: value },
+      ...(cl.duelLoserPays ? [{ team: teams.find(t => t.id !== winnerId), delta: -value }] : [])
+    ];
+    if (changes.some(({team, delta}) => !Number.isSafeInteger(team.score + delta))) {
+      toast('This score is too large.');
+      return;
+    }
+    const label = 'Duel, ' + (changes.length ? changes.map(({team, delta}) => `${team.name} ${delta < 0 ? '−' : '+'}${fmt(Math.abs(delta))}`).join(' / ') : 'draw / no points');
+    action(label, () => {
+      changes.forEach(({team, delta}) => team.score += delta);
+      cl.used = true;
+      delete game.state.active;
+      // Include an automatic round change in the same Undo step as the Duel.
+      if (game.rounds[a.r].categories.every(c => c.clues.every(cl => cl.used))) {
+        setRound(a.r === 0 ? 1 : game.final.text.trim() ? 2 : 3);
+      }
+    });
+    render();
   }
   function reveal() {
     if (!game.state.active || game.state.active.stage !== 'clue') return;
@@ -1957,7 +1980,7 @@ main {
     const b = $('[data-action="reveal"]', clueRoot);
     if (b) {
       b.disabled = true;
-      b.textContent = 'Answer revealed';
+      b.textContent = currentClue()?.duel ? 'Notes shown' : 'Answer revealed';
     }
     changed();
   }
@@ -1965,7 +1988,7 @@ main {
     const a = game.state.active,
       cl = currentClue(),
       team = game.teams.find(t => t.id === id);
-    if (!a || !cl || !team || a.wrong.includes(id) || cl.dailyDouble && id !== a.team) return;
+    if (!a || a.stage !== 'clue' || !cl || cl.duel || !team || a.wrong.includes(id) || cl.dailyDouble && id !== a.team) return;
     const value = cl.dailyDouble ? a.wager : valueFor(a.r, a.row);
     const delta = correct ? value : -value;
     if (!Number.isSafeInteger(team.score + delta)) {
@@ -2016,11 +2039,9 @@ main {
       const delta = next - team.score;
       action(team.name + ' ' + (delta < 0 ? '−' : '+') + fmt(Math.abs(delta)), () => team.score = next);
       closeModal();
-      if (mode === 'play') {
-        const board = $('.scoreboard');
-        if (board) board.outerHTML = scoreboardHTML();
-        measureScoreboard();
-      } else render();
+      const board = $('.scoreboard');
+      if (board) board.outerHTML = scoreboardHTML();
+      measureScoreboard();
     });
   }
   function resetGame() {
@@ -2092,7 +2113,7 @@ main {
     clearInterval(timerInterval);
     let last = Date.now();
     timerInterval = setInterval(() => {
-      if (mode !== 'play' || game.state.round !== 2) {
+      if (editMode || game.state.round !== 2) {
         clearInterval(timerInterval);
         return;
       }
@@ -2123,17 +2144,37 @@ main {
     const sorted = [...game.teams].sort((a, b) => b.score - a.score);
     const best = sorted[0].score,
       winners = sorted.filter(t => t.score === best);
-    return `<section class="round-screen"><div><span class="eyebrow">That’s a wrap · ${winners.length > 1 ? 'a tie at the top' : 'tonight’s champion'}</span><h1 style="overflow-wrap:anywhere">${esc(winners.map(t => t.name).join(' & '))}</h1><p class="sub">${fmt(best)} points. Bragging rights included.</p><div class="standings">${sorted.map((t, i) => `<div class="standing"><span>${i + 1}. <i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span><strong class="${t.score < 0 ? 'negative' : ''}">${fmt(t.score)}</strong></div>`).join('')}</div><div class="row" style="justify-content:center">${button('↻ Play again', 'play-again', 'primary')}${button('Back to editor', 'editor', 'ghost')}</div></div></section>`;
+    return `<section class="round-screen"><div><span class="eyebrow">That’s a wrap · ${winners.length > 1 ? 'a tie at the top' : 'tonight’s champion'}</span><h1 style="overflow-wrap:anywhere">${esc(winners.map(t => t.name).join(' & '))}</h1><p class="sub">${fmt(best)} points. Bragging rights included.</p><div class="standings">${sorted.map((t, i) => `<div class="standing"><span>${i + 1}. <i class="dot" style="--team:${t.color}"></i> ${esc(t.name)}</span><strong class="${t.score < 0 ? 'negative' : ''}">${fmt(t.score)}</strong></div>`).join('')}</div><div class="row" style="justify-content:center">${button('↻ Play again', 'play-again', 'primary')}</div></div></section>`;
   }
   // ===== Delegated controls, keyboard and input handling =====
   const actions = {
     'close-modal': () => closeModal(),
-    'editor-done': () => {
-      closeModal();
+    'editor-done': () => closeModal(),
+    'toggle-edit': () => toggleEdit(),
+    'toggle-questions': () => {
+      showQuestions = !showQuestions;
+      try {
+        localStorage.setItem('jeopardy-show-questions', String(showQuestions));
+      } catch {}
       render();
+      $('[data-action="toggle-questions"]')?.focus();
+    },
+    'duel-continue': () => {
+      if (!currentClue()?.duel || game.state.active.stage !== 'duel-splash') return;
+      game.state.active.stage = 'duel-teams';
+      changed();
+      renderClue();
+    },
+    'duel-win': (_, b) => scoreDuel(b.dataset.id),
+    'duel-draw': () => scoreDuel(),
+    'reset-game': () => resetGame(),
+    'mark-unused': async () => {
+      if (!editorContext || editorContext.isFinal || !editorContext.clue.used) return;
+      action('Clue marked unused', () => editorContext.clue.used = false);
+      await refreshEditorPanel();
     },
     'library': () => library(),
-    'help': () => openModal(`<div class="modal-head"><h2 id="dialogTitle">A good night starts here.</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="help-copy"><p><strong>1. Build your board.</strong> Name the categories, add clues and correct responses, and attach images or audio. A Daily Double lets one team choose a wager before seeing its clue.</p><p><strong>2. Gather your teams.</strong> Use the Teams tab to add contestants and choose their colors. The sample game is ready to play.</p><p><strong>3. Host the show.</strong> Pick a value. Read the clue, let teams answer aloud, then award or deduct points. Reveal the correct response whenever you like. A correct answer closes the clue; wrong answers leave it open.</p><p><strong>4. Raise the stakes.</strong> Round two doubles the values. In Final Jeopardy, teams with positive scores wager in secret, then write or say their answers for the host to judge.</p><p>Click any score to adjust it. Right-click or long-press a board cell to reset it. <strong>Undo</strong> reverses scoring and clue changes. <strong>Esc</strong> closes a clue, <strong>R</strong> reveals, <strong>Space</strong> plays/pauses audio, and <strong>Ctrl/Cmd+Z</strong> undoes.</p><p>Games and media stay in this browser. Export a JSON file for backups or to move your game to another device. No internet connection is needed.</p></div>`),
+    'help': () => openModal(`<div class="modal-head"><h2 id="dialogTitle">A good night starts here.</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="help-copy"><p><strong>1. Build your board.</strong> Name the categories, add clues and correct responses, and attach images or audio. A Daily Double lets one team choose a wager before seeing its clue. A Duel pits two teams against each other in a challenge; award the winner the cell value, optionally deducting it from the loser.</p><p><strong>2. Gather your teams.</strong> Turn Edit on and use Teams to add contestants and choose their colors. The sample game is ready to play.</p><p><strong>3. Host the show.</strong> Pick a value. Read the clue, let teams answer aloud, then award or deduct points. Reveal the correct response whenever you like. A correct answer closes the clue; wrong answers leave it open.</p><p><strong>4. Raise the stakes.</strong> Round two doubles the values. In Final Jeopardy, teams with positive scores wager in secret, then write or say their answers for the host to judge.</p><p>Click any score to adjust it. Right-click or long-press a board cell to reset it. <strong>Undo</strong> reverses scoring and clue changes. <strong>Esc</strong> closes a clue, <strong>R</strong> reveals, <strong>Space</strong> plays/pauses audio, and <strong>Ctrl/Cmd+Z</strong> undoes.</p><p>Games and media stay in this browser. Export a JSON file for backups or to move your game to another device. No internet connection is needed.</p></div>`),
     'fullscreen': async () => {
       try {
         if (document.fullscreenElement) {
@@ -2145,29 +2186,24 @@ main {
         toast('Fullscreen is unavailable in this embedded view. Use your browser’s fullscreen control.');
       }
     },
-    'tab': (_, b) => {
-      tab = /^[01]$/.test(b.dataset.tab) ? Number(b.dataset.tab) : b.dataset.tab;
-      render();
-    },
-    'teams': () => {
-      tab = 'teams';
-      render();
-    },
+    'teams': () => teamsPanel(),
     'add-category': () => {
-      if (Number.isInteger(tab) && game.rounds[tab].categories.length < 8) {
-        game.rounds[tab].categories.push(category());
+      if (game.state.round < 2 && game.rounds[game.state.round].categories.length < 8) {
+        game.rounds[game.state.round].categories.push(category());
         game.state.history = [];
+        delete game.state.active;
         changed();
         render();
       }
     },
     'remove-category': (_, b) => {
-      const r = tab,
+      const r = game.state.round,
         c = Number(b.dataset.c);
       if (game.rounds[r].categories.length <= 1) return;
       confirmPage('Remove this category?', 'This removes the category and its five clues from this round.', () => {
         game.rounds[r].categories.splice(c, 1);
         game.state.history = [];
+        delete game.state.active;
         changed();
         render();
       }, 'Remove category');
@@ -2184,6 +2220,7 @@ main {
         });
         changed();
         render();
+        teamsPanel();
       }
     },
     'remove-team': (_, b) => {
@@ -2196,6 +2233,7 @@ main {
         delete game.state.active;
         changed();
         render();
+        teamsPanel();
       }, 'Remove team');
     },
     'new-game': async () => {
@@ -2203,8 +2241,6 @@ main {
       game = newGame();
       await storage.put('games', clone(game));
       closeModal();
-      mode = 'editor';
-      tab = 0;
       render();
     },
     'open-game': (_, b) => switchGame(storage.games.get(b.dataset.id)),
@@ -2229,8 +2265,6 @@ main {
         if (game.id === id) {
           game = clone([...storage.games.values()][0] || newGame());
           if (!storage.games.size) await storage.put('games', clone(game));
-          mode = 'editor';
-          tab = 0;
         }
         await collectMedia();
         render();
@@ -2244,16 +2278,6 @@ main {
       editorContext.clue[b.dataset.kind + 'Id'] = null;
       changed();
       await refreshEditorPanel();
-    },
-    'play': () => {
-      closeModal();
-      mode = 'play';
-      render();
-    },
-    'editor': () => {
-      mode = 'editor';
-      closeModal();
-      render();
     },
     'open-clue': (_, b) => openClue(Number(b.dataset.c), Number(b.dataset.row)),
     'close-clue': () => finishClue(),
@@ -2301,33 +2325,49 @@ main {
   });
   on(app, 'input', '[data-field="title"]', (e, b) => {
     game.title = b.value;
+    $('.play-title').textContent = game.title || 'Untitled game';
     changed();
   });
   on(app, 'input', '[data-category]', (e, b) => {
-    game.rounds[tab].categories[Number(b.dataset.category)].name = b.value;
+    game.rounds[game.state.round].categories[Number(b.dataset.category)].name = b.value;
     changed();
   });
   on(app, 'input', '[data-final]', (e, b) => {
     game.final[b.dataset.final] = b.value;
     changed();
   });
-  on(app, 'input', '[data-team-name]', (e, b) => {
+  on(modalRoot, 'input', '[data-team-name]', (e, b) => {
     const t = game.teams.find(t => t.id === b.dataset.teamName);
     if (t) {
       t.name = b.value;
+      $('.scoreboard').outerHTML = scoreboardHTML();
+      if (!editMode && currentClue()?.duel) renderClue();
       changed();
     }
   });
-  on(app, 'change', '[data-team-color]', (e, b) => {
+  on(modalRoot, 'change', '[data-team-color]', (e, b) => {
     const t = game.teams.find(t => t.id === b.dataset.teamColor);
     if (t && palette.includes(b.value)) {
       t.color = b.value;
+      $('.scoreboard').outerHTML = scoreboardHTML();
+      if (!editMode && currentClue()?.duel) renderClue();
       changed();
     }
   });
   on(modalRoot, 'input', '[data-clue-field]', (e, b) => {
     if (editorContext) {
-      editorContext.clue[b.dataset.clueField] = b.type === 'checkbox' ? b.checked : b.value;
+      const cl = editorContext.clue, field = b.dataset.clueField;
+      cl[field] = b.type === 'checkbox' ? b.checked : b.value;
+      if (field === 'duel' || field === 'dailyDouble') {
+        if (cl[field]) cl[field === 'duel' ? 'dailyDouble' : 'duel'] = false;
+        if (!cl.duel) cl.duelLoserPays = false;
+        for (const name of ['duel', 'dailyDouble', 'duelLoserPays']) {
+          $(`[data-clue-field="${name}"]`, modalRoot).checked = !!cl[name];
+        }
+        $('#duelLoserOption').hidden = !cl.duel;
+        $('#clueTextLabel').textContent = cl.duel ? 'Challenge shown to players' : 'Clue shown to players';
+        $('#clueAnswerLabel').textContent = cl.duel ? 'Rules / notes for the host' : 'Correct response';
+      }
       changed();
     }
   });
@@ -2367,13 +2407,8 @@ main {
       changed();
     }
   });
-  on(app, 'change', '#roundJump', (e, b) => {
-    const value = b.value;
-    if (!value) return;
-    if (value === 'reset') {
-      b.value = '';
-      resetGame();
-    } else goRound(Number(value), false);
+  on(app, 'change', '#editRound', (e, b) => {
+    goRound(Number(b.value), false);
   });
   on(app, 'input', '[data-final-wager]', (e, b) => {
     const f = finalData();
@@ -2423,10 +2458,7 @@ main {
     if (modalRoot.children.length) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (editorContext) {
-          closeModal();
-          render();
-        } else closeModal();
+        closeModal();
       } else if (e.key === 'Tab') {
         const focusable = [...modalRoot.querySelectorAll('button:not(:disabled),input,textarea,select,[href]')].filter(el => el.getClientRects().length);
         const first = focusable[0],
@@ -2441,7 +2473,7 @@ main {
       }
       return;
     }
-    if (e.key === 'Escape' && mode === 'play' && game.state.active) {
+    if (e.key === 'Escape' && !editMode && game.state.active) {
       e.preventDefault();
       finishClue();
       return;
@@ -2452,7 +2484,7 @@ main {
       undo();
       return;
     }
-    if (mode !== 'play') return;
+    if (editMode) return;
     if (e.key === 'Escape' && game.state.active) {
       e.preventDefault();
       finishClue();
