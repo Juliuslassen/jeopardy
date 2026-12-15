@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Jeopardy</title>
-<meta name="claude:search" content="A Jeopardy-style quiz game board for parties and classrooms. Build two rounds of categories with clues, images and audio, add teams, then play on a big screen and award or deduct points, with Daily Doubles, a double-value second round and Final Jeopardy. Looks like the classic blue TV game board.">
+<meta name="claude:search" content="A Jeopardy-style quiz game board for parties and classrooms. Build custom rounds of categories with clues, images and audio, add teams, then play on a big screen and award or deduct points, with Daily Doubles, custom point multipliers and optional Final Jeopardy. Looks like the classic blue TV game board.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* Explicit colors keep the board independent of host themes. No network assets. */
@@ -360,6 +360,30 @@ main {
 .edit-toolbar button {
   font-size: 13px;
   padding: 8px 10px;
+}
+.round-tools {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 10px;
+}
+.round-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.round-name {
+  width: min(260px,100%);
+}
+.round-multiplier {
+  width: 110px;
+}
+.reset-confirm {
+  background: #a42d43;
+  border-color: #cf5268;
+  color: white;
+}
+.reset-confirm:hover {
+  background: #c23c55;
 }
 .final-editor {
   flex: 1;
@@ -1086,7 +1110,6 @@ main {
   const num = value => Number.isSafeInteger(Number(value)) ? Number(value) : 0;
   const fmt = value => Number(value).toLocaleString('en-US');
   const palette = ['#7cbaff', '#f8c962', '#e69aca', '#8be0b2', '#bfafff', '#ffab7b', '#8ddbe5', '#ec9b9f', '#c4d78e', '#c5cce4'];
-  const labels = ['Jeopardy!', 'Double Jeopardy!', 'Final Jeopardy!', 'Final standings'];
   let game,
     editMode = false,
     showQuestions = false,
@@ -1172,14 +1195,11 @@ main {
         this.db.onversionchange = () => this.fallback();
         for (const name of ['games', 'media']) {
           const values = await this.request(name, 'readonly', store => store.getAll());
-          values.forEach(value => {
-            if (name === 'games') value.rounds.forEach(r => r.categories.forEach(c => c.clues.forEach(cl => {
-              cl.duel = !!cl.duel;
-              cl.duelLoserPays = cl.duel && !!cl.duelLoserPays;
-              if (cl.duel) cl.dailyDouble = false;
-            })));
+          for (const value of values) {
+            if (name === 'games') migrateGame(value);
             this[name].set(value.id, value);
-          });
+            if (name === 'games') await this.put(name, value);
+          }
         }
       } catch {
         this.fallback();
@@ -1266,27 +1286,53 @@ main {
       length: 5
     }, blankClue)
   });
+  function normalRound(name, multiplier) {
+    return {
+      name,
+      multiplier,
+      categories: Array.from({length: 6}, (_, i) => category('Category ' + (i + 1)))
+    };
+  }
+  // The IndexedDB stores stay the same; schema 2 versions the game data.
+  function migratePosition(state, count) {
+    if (!['round', 'final', 'done'].includes(state.phase)) {
+      state.phase = state.round === 2 ? 'final' : state.round === 3 ? 'done' : 'round';
+      if (state.phase !== 'round') state.round = count - 1;
+    }
+    state.round = Math.max(0, Math.min(count - 1, num(state.round)));
+    state.transition = state.transition != null && state.phase !== 'done' ? true : null;
+    return state;
+  }
+  function migrateGame(g) {
+    g.rounds.forEach((r, i) => {
+      r.multiplier = Number.isInteger(r.multiplier) ? Math.max(1, Math.min(10, r.multiplier)) : i + 1;
+      r.name = String(r.name || (i === 0 ? 'Jeopardy' : i === 1 ? 'Double Jeopardy' : 'Round ' + (i + 1)));
+      r.categories.forEach(c => c.clues.forEach(cl => {
+        cl.duel = !!cl.duel;
+        cl.duelLoserPays = cl.duel && !!cl.duelLoserPays;
+        if (cl.duel) cl.dailyDouble = false;
+      }));
+    });
+    g.final.enabled = g.final.enabled !== false;
+    g.final.name = String(g.final.name || 'Final Jeopardy');
+    g.state ||= {round: 0, history: []};
+    migratePosition(g.state, g.rounds.length);
+    g.state.history ||= [];
+    g.state.history.forEach(entry => migratePosition(entry.before, g.rounds.length));
+    g.schema = 2;
+    return g;
+  }
   function newGame(title = 'Untitled game') {
     return {
       id: uid(),
-      schema: 1,
+      schema: 2,
       title,
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      rounds: [{
-        name: 'Jeopardy!',
-        multiplier: 1,
-        categories: Array.from({
-          length: 6
-        }, (_, i) => category('Category ' + (i + 1)))
-      }, {
-        name: 'Double Jeopardy!',
-        multiplier: 2,
-        categories: Array.from({
-          length: 6
-        }, (_, i) => category('Category ' + (i + 1)))
-      }],
+      rounds: [normalRound('Jeopardy', 1), normalRound('Double Jeopardy', 2)],
       final: {
+        name: 'Final Jeopardy',
+        enabled: true,
         category: '',
         text: '',
         answer: '',
@@ -1306,6 +1352,7 @@ main {
       }],
       state: {
         round: 0,
+        phase: 'round',
         history: []
       }
     };
@@ -1331,6 +1378,7 @@ main {
       answer: 'Each team chooses one player. Throw on “shoot”; tied throws are replayed. First player to win two throws wins the Duel.'
     });
     g.final = {
+      ...g.final,
       category: 'WORLD LANDMARKS',
       text: 'Completed in 1931, this New York City skyscraper was the world’s tallest building until the World Trade Center’s North Tower surpassed it in 1970.',
       answer: 'What is the Empire State Building?',
@@ -1340,7 +1388,7 @@ main {
     return g;
   }
   function valueFor(r, row) {
-    return (row + 1) * 100 * (r === 1 ? 2 : 1);
+    return (row + 1) * 100 * game.rounds[r].multiplier;
   }
   function currentClue() {
     const a = game.state.active;
@@ -1375,11 +1423,11 @@ main {
     lastFocus = document.activeElement;
     modalRoot.innerHTML = `<div class="modal-layer ${side ? 'side-layer' : ''}"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">${html}</section></div>`;
     queueMicrotask(() => {
-      $('.modal', modalRoot)?.focus();
+      ($('[data-default-focus]', modalRoot) || $('.modal', modalRoot))?.focus();
     });
   }
-  function confirmPage(title, message, action, label = 'Confirm') {
-    openModal(`<div class="modal-head"><h2 id="dialogTitle">${esc(title)}</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><p>${esc(message)}</p><div class="modal-foot">${button('Cancel', 'close-modal', 'ghost')}${button(esc(label), 'confirm-action', 'primary')}</div>`);
+  function confirmPage(title, message, action, label = 'Confirm', destructive = false) {
+    openModal(`<div class="modal-head"><h2 id="dialogTitle">${esc(title)}</h2>${destructive ? '' : button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><p>${esc(message)}</p><div class="modal-foot">${button('Cancel', 'close-modal', 'ghost', 'data-default-focus')}${button(esc(label), 'confirm-action', destructive ? 'reset-confirm' : 'primary')}</div>`);
     $('[data-action="confirm-action"]', modalRoot).addEventListener('click', async () => {
       closeModal();
       try {
@@ -1523,7 +1571,7 @@ main {
     measureScoreboard();
     if (!editMode) {
       if (game.state.active) renderClue();
-      if (game.state.round === 2 && game.state.transition == null) {
+      if (game.state.phase === 'final' && game.state.transition == null) {
         const f = finalData();
         attachMedia(app, game.final).then(cleanup => {
           if (token !== rendering) cleanup();else app._mediaCleanup = cleanup;
@@ -1543,6 +1591,9 @@ main {
         game.state.finalSession.timerRunning = false;
         changed();
       }
+    } else if (game.state.phase === 'final' && (!game.final.enabled || !game.final.text.trim())) {
+      setRound('done', false);
+      changed();
     }
     editMode = !editMode;
     try {
@@ -1551,15 +1602,19 @@ main {
     render();
     $('[data-action="toggle-edit"]')?.focus();
   }
+  function positionName() {
+    return game.state.phase === 'round' ? game.rounds[game.state.round].name : game.state.phase === 'final' ? game.final.name : 'Final standings';
+  }
   function editToolbarHTML() {
-    const r = game.state.round;
-    return `<section class="edit-toolbar" aria-label="Game editing tools"><label class="toolbar-title">Game title<input data-field="title" value="${esc(game.title)}" maxlength="160"></label><label>Round<select id="editRound" aria-label="Round to edit and play">${labels.slice(0, 3).map((label, i) => `<option value="${i}" ${r === i ? 'selected' : ''}>${label}</option>`).join('')}${r === 3 ? '<option value="3" selected>Final standings</option>' : ''}</select></label><div class="row">${button('Teams', 'teams', 'ghost')}${button('Saved games', 'library', 'ghost')}${button('↓ Export', 'export', 'ghost')}${button('↑ Import', 'import', 'ghost')}${button('Reset game', 'reset-game', 'ghost danger')}${button('How to play', 'help', 'ghost')}</div><span class="save">${storage.memory ? 'In memory' : 'Saved'}</span>${game.sample ? '<span class="badge gold">Sample game</span>' : ''}</section>`;
+    const r = game.state.round, phase = game.state.phase;
+    const selected = phase === 'round' ? game.rounds[r] : game.final;
+    return `<section class="edit-toolbar" aria-label="Game editing tools"><label class="toolbar-title">Game title<input data-field="title" value="${esc(game.title)}" maxlength="160"></label><div class="row">${button('Teams', 'teams', 'ghost')}${button('Saved games', 'library', 'ghost')}${button('↓ Export', 'export', 'ghost')}${button('↑ Import', 'import', 'ghost')}${button('How to play', 'help', 'ghost')}</div><span class="save">${storage.memory ? 'In memory' : 'Saved'}</span>${game.sample ? '<span class="badge gold">Sample game</span>' : ''}<div class="round-tools"><div class="round-tabs" aria-label="Rounds">${game.rounds.map((round, i) => button(esc(round.name), 'select-round', phase === 'round' && r === i ? 'primary' : 'ghost', `data-round="${i}" aria-pressed="${phase === 'round' && r === i}"`)).join('')}${button(esc(game.final.name), 'select-round', phase === 'final' ? 'primary' : 'ghost', `data-round="final" aria-pressed="${phase === 'final'}"`)}${button('+ Add round', 'add-round', 'ghost', game.rounds.length >= 6 ? 'disabled' : '')}</div><div class="row">${phase !== 'done' ? `<label class="round-name">${phase === 'final' ? 'Final name' : 'Round name'}<input data-round-name value="${esc(selected.name)}" maxlength="100"></label>${phase === 'round' ? `<label class="round-multiplier">Multiplier<input data-round-multiplier type="number" min="1" max="10" step="1" value="${selected.multiplier}"></label>${button('Remove round', 'remove-round', 'ghost danger', game.rounds.length <= 1 ? 'disabled' : '')}` : ''}` : ''}${button('Final Jeopardy: ' + (game.final.enabled ? 'on' : 'off'), 'toggle-final', 'edit-toggle', `aria-pressed="${game.final.enabled}"`)}</div></div></section>`;
   }
   function teamsPanel() {
     openModal(`<div class="modal-head"><h2 id="dialogTitle">Teams</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close teams"')}</div>${teamsEditorHTML()}`);
   }
   function finalEditorHTML() {
-    return `<div class="sectionbar"><h2>One last chance to change the game.</h2><p>Final Jeopardy is optional. Leave the clue blank to finish after round two.</p></div><div class="form-card stack"><label>Final category<input data-final="category" value="${esc(game.final.category)}" maxlength="160"></label><div><span class="badge gold">${game.final.text ? 'Final Jeopardy enabled' : 'Optional final round'}</span></div><p class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">${showQuestions ? esc(game.final.text || 'Add one memorable final clue, a response, and optional media.') : (game.final.text.trim() ? 'ready' : 'empty')}</p>${button('Edit final clue →', 'edit-final', 'primary')}</div>`;
+    return `<div class="sectionbar"><h2>One last chance to change the game.</h2><p>Enable the final and add a clue to play it after the last round.</p></div><div class="form-card stack"><label>Final category<input data-final="category" value="${esc(game.final.category)}" maxlength="160"></label><div><span class="badge gold">${game.final.enabled ? 'Final enabled' : 'Final off'}</span></div><p class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">${showQuestions ? esc(game.final.text || 'Add one memorable final clue, a response, and optional media.') : (game.final.text.trim() ? 'ready' : 'empty')}</p>${button('Edit final clue →', 'edit-final', 'primary')}</div>`;
   }
   function teamsEditorHTML() {
     return `<div class="sectionbar row spread"><div><h2>Meet the contestants.</h2><p>1–10 teams. Scores and team colors are saved with this game.</p></div>${button('＋ Add team', 'add-team', 'primary', game.teams.length >= 10 ? 'disabled' : '')}</div><div class="form-card">${game.teams.map(t => `<div class="team-row"><label>Team name<input data-team-name="${t.id}" value="${esc(t.name)}" maxlength="60"></label><label>Team color<select data-team-color="${t.id}">${palette.map((color, i) => `<option value="${color}" ${color === t.color ? 'selected' : ''}>${['Sky blue', 'Golden yellow', 'Pink', 'Mint green', 'Lavender', 'Peach', 'Aqua', 'Rose', 'Sage', 'Silver'][i]}</option>`).join('')}</select></label>${button('Remove', 'remove-team', 'ghost danger', `data-id="${t.id}" ${game.teams.length <= 1 ? 'disabled' : ''}`)}</div>`).join('')}</div>`;
@@ -1606,7 +1661,7 @@ main {
   async function exportGame() {
     await persist();
     const exported = {
-      schema: 1,
+      schema: 2,
       game: clone(game),
       media: {}
     };
@@ -1652,13 +1707,14 @@ main {
     toast('Game export prepared.');
   }
   function normalizeImported(raw) {
-    if (!raw || raw.schema !== 1 || !Array.isArray(raw.rounds) || raw.rounds.length !== 2) throw Error('This is not a supported Jeopardy game (schema 1).');
+    if (!raw || ![1, 2].includes(raw.schema) || !Array.isArray(raw.rounds) || raw.rounds.length < 1 || raw.rounds.length > 6) throw Error('This is not a supported Jeopardy game (schema 1 or 2, 1–6 rounds).');
     const g = newGame(String(raw.title || 'Imported game').slice(0, 160));
     g.rounds = raw.rounds.map((r, ri) => {
+      if (r.multiplier != null && (!Number.isInteger(r.multiplier) || r.multiplier < 1 || r.multiplier > 10)) throw Error('Round multipliers must be whole numbers from 1 to 10.');
       if (!Array.isArray(r.categories) || r.categories.length < 1 || r.categories.length > 8) throw Error('Each round must have 1–8 categories.');
       return {
-        name: labels[ri],
-        multiplier: ri + 1,
+        name: String(r.name || (ri === 0 ? 'Jeopardy' : ri === 1 ? 'Double Jeopardy' : 'Round ' + (ri + 1))).slice(0, 100),
+        multiplier: r.multiplier == null ? ri + 1 : r.multiplier,
         categories: r.categories.map(c => {
           if (!Array.isArray(c.clues) || c.clues.length !== 5) throw Error('Each category must contain exactly five clues.');
           return {
@@ -1680,6 +1736,8 @@ main {
     });
     const f = raw.final || {};
     g.final = {
+      name: String(f.name || 'Final Jeopardy').slice(0, 100),
+      enabled: f.enabled !== false,
       category: String(f.category || ''),
       text: String(f.text || ''),
       answer: String(f.answer || ''),
@@ -1694,7 +1752,7 @@ main {
         score: num(t.score)
       }));
     }
-    g.state.round = [0, 1, 2, 3].includes(raw.state?.round) ? raw.state.round : 0;
+    Object.assign(g.state, migratePosition({round: raw.state?.round ?? 0, phase: raw.schema === 2 ? raw.state?.phase : undefined}, g.rounds.length));
     return g;
   }
   async function importGame(file) {
@@ -1745,6 +1803,7 @@ main {
       })),
       used: game.rounds.map(r => r.categories.map(c => c.clues.map(cl => cl.used))),
       round: game.state.round,
+      phase: game.state.phase,
       finalSession: game.state.finalSession ? clone(game.state.finalSession) : null,
       active: game.state.active ? clone(game.state.active) : null,
       transition: game.state.transition ?? null
@@ -1775,6 +1834,7 @@ main {
       if (clue) clue.used = used;
     })));
     game.state.round = s.round;
+    game.state.phase = s.phase;
     game.state.finalSession = s.finalSession;
     game.state.transition = s.transition;
     game.state.active = s.active;
@@ -1788,14 +1848,14 @@ main {
     return `<div class="scoreboard" aria-label="Team scores">${game.teams.map(t => `<div class="team-score ${t.score === best ? 'leader' : ''}" style="--team:${t.color}"><span class="team-name">${esc(t.name)}${t.score === best ? '<span class="crown">LEADER</span>' : ''}</span><button class="score-button ${t.score < 0 ? 'negative' : ''}" data-action="adjust-score" data-id="${t.id}" aria-label="Adjust ${esc(t.name)} score, currently ${t.score}">${fmt(t.score)}<span style="font:12px var(--ui);color:#b4bfd8;margin-left:8px">±</span></button></div>`).join('')}</div>`;
   }
   function playHTML() {
-    const r = game.state.round;
-    const content = editMode ? (r < 2 ? boardHTML() : r === 2 ? `<section class="final-editor">${finalEditorHTML()}</section>` : winnerHTML()) : game.state.transition != null ? transitionHTML() : r < 2 ? boardHTML() : r === 2 ? finalHTML() : winnerHTML();
-    return `<main class="play-shell ${editMode ? 'editing' : ''} ${editMode && showQuestions ? 'questions-shown' : ''}"><header class="play-header"><div class="header-title"><p class="play-title">${esc(game.title || 'Untitled game')}</p><span class="round-label">${labels[r]}</span></div><div class="row header-controls">${editMode ? button(`<span class="switch-track" aria-hidden="true"></span>${showQuestions ? 'Hide questions' : 'Show questions'}`, 'toggle-questions', 'edit-toggle', `aria-pressed="${showQuestions}"`) : ''}${button('↶ Undo', 'undo', 'ghost', game.state.history.length ? '' : 'disabled')}${r < 2 ? button('Next round →', 'next-round', 'ghost') : ''}${button('⛶', 'fullscreen', 'ghost', 'aria-label="Fullscreen"')}${button(`<span class="switch-track" aria-hidden="true"></span>Edit <span class="edit-state">${editMode ? 'On' : 'Off'}</span>`, 'toggle-edit', 'edit-toggle', `aria-pressed="${editMode}" aria-label="Edit"`)}</div></header>${editMode ? editToolbarHTML() : ''}${content}${r < 2 ? `<p class="play-help">${editMode ? 'Click a value to edit. empty / ready · ▧ Image · ♫ Audio · ★ Daily Double · ⚔ DUEL. ' + button('＋ Category', 'add-category', 'ghost small', game.rounds[r].categories.length >= 8 ? 'disabled' : '') : 'Pick a value to play. Right-click or long-press a cell to reset it. R reveals · Space plays audio · Esc closes.'}</p>` : ''}${scoreboardHTML()}</main>`;
+    const r = game.state.round, phase = game.state.phase;
+    const content = editMode ? (phase === 'round' ? boardHTML() : phase === 'final' ? `<section class="final-editor">${finalEditorHTML()}</section>` : winnerHTML()) : game.state.transition != null ? transitionHTML() : phase === 'round' ? boardHTML() : phase === 'final' ? finalHTML() : winnerHTML();
+    return `<main class="play-shell ${editMode ? 'editing' : ''} ${editMode && showQuestions ? 'questions-shown' : ''}"><header class="play-header"><div class="header-title"><p class="play-title">${esc(game.title || 'Untitled game')}</p><span class="round-label">${esc(positionName())}</span></div><div class="row header-controls">${editMode ? button(`<span class="switch-track" aria-hidden="true"></span>${showQuestions ? 'Hide questions' : 'Show questions'}`, 'toggle-questions', 'edit-toggle', `aria-pressed="${showQuestions}"`) : ''}${button('↶ Undo', 'undo', 'ghost', game.state.history.length ? '' : 'disabled')}${button('Reset', 'reset-game', 'ghost danger')}${phase === 'round' ? button('Next round →', 'next-round', 'ghost') : ''}${button('⛶', 'fullscreen', 'ghost', 'aria-label="Fullscreen"')}${button(`<span class="switch-track" aria-hidden="true"></span>Edit <span class="edit-state">${editMode ? 'On' : 'Off'}</span>`, 'toggle-edit', 'edit-toggle', `aria-pressed="${editMode}" aria-label="Edit"`)}</div></header>${editMode ? editToolbarHTML() : ''}${content}${phase === 'round' ? `<p class="play-help">${editMode ? 'Click a value to edit. empty / ready · ▧ Image · ♫ Audio · ★ Daily Double · ⚔ DUEL. ' + button('＋ Category', 'add-category', 'ghost small', game.rounds[r].categories.length >= 8 ? 'disabled' : '') : 'Pick a value to play. Right-click or long-press a cell to reset it. R reveals · Space plays audio · Esc closes.'}</p>` : ''}${scoreboardHTML()}</main>`;
   }
   function boardHTML() {
     const r = game.state.round,
       round = game.rounds[r];
-    return `<div class="board-wrap" role="region" aria-label="${esc(labels[r])} board" tabindex="0"><div class="board" style="--cols:${round.categories.length}">${round.categories.map((cat, c) => `<div class="board-category">${editMode ? `<input aria-label="Category ${c + 1} name" data-category="${c}" maxlength="100" value="${esc(cat.name)}">${button('×', 'remove-category', 'remove-category', `data-c="${c}" aria-label="Remove category ${c + 1}" ${round.categories.length <= 1 ? 'disabled' : ''}`)}` : esc(cat.name)}</div>`).join('')}${Array.from({
+    return `<div class="board-wrap" role="region" aria-label="${esc(game.rounds[r].name)} board" tabindex="0"><div class="board" style="--cols:${round.categories.length}">${round.categories.map((cat, c) => `<div class="board-category">${editMode ? `<input aria-label="Category ${c + 1} name" data-category="${c}" maxlength="100" value="${esc(cat.name)}">${button('×', 'remove-category', 'remove-category', `data-c="${c}" aria-label="Remove category ${c + 1}" ${round.categories.length <= 1 ? 'disabled' : ''}`)}` : esc(cat.name)}</div>`).join('')}${Array.from({
       length: 5
     }, (_, row) => round.categories.map((cat, c) => {
       const cl = cat.clues[row];
@@ -1821,8 +1881,9 @@ main {
     observer.observe($('#downloadNotice'));
   }
   function transitionHTML() {
-    const next = game.state.transition;
-    return `<section class="round-screen"><div><span class="eyebrow">${next === 1 ? 'Let’s raise the stakes' : 'One final challenge'}</span><h1>${labels[next]}</h1><p>${next === 1 ? 'Double the values. Double the possibilities.' : 'Make your wagers. Everything can change.'}</p>${button('Let’s play →', 'begin-round', 'primary')}</div></section>`;
+    const isFinal = game.state.phase === 'final';
+    const name = positionName();
+    return `<section class="round-screen"><div><span class="eyebrow">${isFinal ? 'One final challenge' : 'Let’s raise the stakes'}</span><h1>${esc(name)}${name.endsWith('!') ? '' : '!'}</h1><p>${isFinal ? 'Make your wagers. Everything can change.' : `Clue values: ${fmt(valueFor(game.state.round, 0))}–${fmt(valueFor(game.state.round, 4))} points.`}</p>${button('Let’s play →', 'begin-round', 'primary')}</div></section>`;
   }
   function goRound(next, transition = true) {
     action('Round change', () => setRound(next, transition));
@@ -1831,13 +1892,16 @@ main {
   function setRound(next, transition = true) {
     delete game.state.active;
     if (game.state.finalSession) game.state.finalSession.timerRunning = false;
-    game.state.round = next;
-    game.state.transition = transition && next > 0 && next < 3 ? next : null;
-    if (next === 2) finalData();
+    game.state.phase = typeof next === 'number' ? 'round' : next;
+    if (game.state.phase === 'round') game.state.round = Math.max(0, Math.min(game.rounds.length - 1, next));
+    game.state.transition = transition && game.state.phase !== 'done' && (game.state.phase === 'final' || game.state.round > 0) ? true : null;
+    if (game.state.phase === 'final') finalData();
+  }
+  function nextPosition() {
+    return game.state.round + 1 < game.rounds.length ? game.state.round + 1 : game.final.enabled && game.final.text.trim() ? 'final' : 'done';
   }
   function advanceRound() {
-    const r = game.state.round;
-    goRound(r === 0 ? 1 : game.final.text.trim() ? 2 : 3);
+    if (game.state.phase === 'round') goRound(nextPosition());
   }
   function finishClue() {
     const cl = currentClue();
@@ -1851,7 +1915,7 @@ main {
   }
   function checkRound() {
     const r = game.state.round;
-    if (!editMode && r < 2 && game.rounds[r].categories.every(c => c.clues.every(cl => cl.used))) advanceRound();
+    if (!editMode && game.state.phase === 'round' && game.rounds[r].categories.every(c => c.clues.every(cl => cl.used))) advanceRound();
   }
   function openClue(c, row) {
     const r = game.state.round,
@@ -1880,7 +1944,7 @@ main {
     if (cl.duel && renderDuelSetup(a, cat)) return;
     if (a.stage === 'wager') {
       const team = game.teams.find(t => t.id === a.team) || game.teams[0];
-      const max = Math.max(team.score, a.r === 1 ? 1000 : 500);
+      const max = Math.max(team.score, valueFor(a.r, 4));
       clueRoot.innerHTML = `<section class="overlay" role="dialog" aria-modal="false" aria-label="Daily Double wager"><div class="overlay-top"><span class="badge">${esc(cat.name)} · ${valueFor(a.r, a.row)}</span>${button('Close', 'close-clue', 'ghost')}</div><div class="overlay-content"><div class="dd-title">DAILY DOUBLE!</div><form id="dailyForm" class="dd-form stack"><label>Who found it?<select id="dailyTeam">${game.teams.map(t => `<option value="${t.id}" ${t.id === team.id ? 'selected' : ''}>${esc(t.name)} · ${fmt(t.score)}</option>`).join('')}</select></label><label>Your wager · maximum ${fmt(max)}<input id="dailyWager" type="number" min="0" max="${max}" step="1" value="${a.wager}" required></label><p class="small muted" style="margin:0">Wager up to your score or the highest value in this round, whichever is greater. Only this team can answer.</p><div class="inline-error" id="dailyError" role="status"></div><button class="primary" type="submit">Lock wager & show clue →</button></form></div></section>`;
       $('#dailyForm').addEventListener('submit', e => {
         e.preventDefault();
@@ -1967,7 +2031,7 @@ main {
       delete game.state.active;
       // Include an automatic round change in the same Undo step as the Duel.
       if (game.rounds[a.r].categories.every(c => c.clues.every(cl => cl.used))) {
-        setRound(a.r === 0 ? 1 : game.final.text.trim() ? 2 : 3);
+        setRound(nextPosition());
       }
     });
     render();
@@ -2014,7 +2078,7 @@ main {
   }
   function resetClueMenu(c, row) {
     const r = game.state.round;
-    if (r > 1) return;
+    if (game.state.phase !== 'round') return;
     const clue = game.rounds[r].categories[c].clues[row];
     openModal(`<div class="modal-head"><h2 id="dialogTitle">${esc(game.rounds[r].categories[c].name)} · ${valueFor(r, row)}</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><p>${clue.used ? 'Return this clue to the board. Scores stay as they are; use Undo to reverse scoring.' : 'This clue is already available on the board.'}</p><div class="modal-foot">${button('Close', 'close-modal', 'ghost')}${clue.used ? button('Reset clue', 'do-reset-clue', 'primary') : ''}</div>`);
     $('[data-action="do-reset-clue"]', modalRoot)?.addEventListener('click', () => {
@@ -2045,25 +2109,26 @@ main {
     });
   }
   function resetGame() {
-    confirmPage('Reset the game?', 'Reset all scores, used clues, wagers, and undo history. Your clues, media, and teams will be kept.', () => {
+    confirmPage('Reset the game?', 'All scores go back to 0 and every clue becomes playable again. Questions and teams are kept.', () => {
       game.teams.forEach(t => t.score = 0);
       game.rounds.forEach(r => r.categories.forEach(c => c.clues.forEach(cl => cl.used = false)));
       game.state = {
         round: 0,
+        phase: 'round',
         history: []
       };
       changed();
       render();
-    }, 'Reset game');
+    }, 'Reset game', true);
   }
   // ===== Final Jeopardy, silent timer and winner =====
   function finalHTML() {
     const f = finalData();
     if (f.stage === 'wagers') {
       const eligible = game.teams.filter(t => t.score > 0);
-      return `<section class="round-screen"><div><span class="eyebrow">Final Jeopardy · category</span><h1 style="font-size:clamp(40px,6vw,82px);overflow-wrap:anywhere">${esc(game.final.category || 'The final challenge')}</h1><p>Keep it secret. Each team with a positive score can wager up to its score.</p><form id="finalWagerForm"><div class="final-wagers">${eligible.map(t => `<label class="wager-line"><span>${esc(t.name)}<br><span class="small muted">Maximum ${fmt(t.score)}</span></span><input type="password" inputmode="numeric" autocomplete="off" data-final-wager="${t.id}" value="${f.wagers[t.id] ?? 0}" aria-label="Secret wager for ${esc(t.name)}, maximum ${t.score}" required></label>`).join('') || '<p class="muted">No teams have a positive score. Enjoy the final clue with no wagers.</p>'}</div><div class="inline-error" id="finalWagerError" role="status"></div><button type="submit" class="primary">Lock wagers & reveal clue →</button></form></div></section>`;
+      return `<section class="round-screen"><div><span class="eyebrow">${esc(game.final.name)} · category</span><h1 style="font-size:clamp(40px,6vw,82px);overflow-wrap:anywhere">${esc(game.final.category || 'The final challenge')}</h1><p>Keep it secret. Each team with a positive score can wager up to its score.</p><form id="finalWagerForm"><div class="final-wagers">${eligible.map(t => `<label class="wager-line"><span>${esc(t.name)}<br><span class="small muted">Maximum ${fmt(t.score)}</span></span><input type="password" inputmode="numeric" autocomplete="off" data-final-wager="${t.id}" value="${f.wagers[t.id] ?? 0}" aria-label="Secret wager for ${esc(t.name)}, maximum ${t.score}" required></label>`).join('') || '<p class="muted">No teams have a positive score. Enjoy the final clue with no wagers.</p>'}</div><div class="inline-error" id="finalWagerError" role="status"></div><button type="submit" class="primary">Lock wagers & reveal clue →</button></form></div></section>`;
     }
-    return `<section class="round-screen"><div><span class="eyebrow">${esc(game.final.category || 'Final Jeopardy!')}</span><div class="final-text">${esc(game.final.text)}</div><div data-media="image" style="margin:16px auto"></div><div data-media="audio" style="display:flex;justify-content:center"></div><div class="timer-wrap"><button data-action="timer" class="ghost">${f.timerRunning ? 'Pause timer' : f.remaining === 0 ? 'Restart 30s timer' : f.remaining === 30 ? 'Start 30s timer' : 'Resume timer'} · <span id="timerText">${f.remaining}</span>s</button><div class="timer-bar" role="progressbar" aria-label="Final Jeopardy time remaining" aria-valuemin="0" aria-valuemax="30" aria-valuenow="${f.remaining}"><div class="timer-fill" style="width:${f.remaining / 30 * 100}%"></div></div></div>${f.stage === 'answer' ? `<div class="final-answer">${esc(game.final.answer || 'No response was entered.')}</div><div class="final-scores">${game.teams.filter(t => Object.hasOwn(f.wagers, t.id)).map(t => `<div class="final-team"><span>${esc(t.name)} · wager ${fmt(f.wagers[t.id])}</span><div class="row">${Object.hasOwn(f.results, t.id) ? `<span class="badge ${f.results[t.id] ? 'gold' : ''}">${f.results[t.id] ? 'Correct' : 'Incorrect'}</span>${button('Change', 'change-final', 'ghost small', `data-id="${t.id}"`)}` : button('✓ Right', 'final-right', 'correct', `data-id="${t.id}"`) + button('✕ Wrong', 'final-wrong', 'wrong', `data-id="${t.id}"`)}</div></div>`).join('')}</div>${button('See final standings →', 'finish-final', 'primary', Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id)) ? '' : 'disabled')}` : button('Reveal answer · R', 'final-reveal', 'primary')}</div></section>`;
+    return `<section class="round-screen"><div><span class="eyebrow">${esc(game.final.category || game.final.name)}</span><div class="final-text">${esc(game.final.text)}</div><div data-media="image" style="margin:16px auto"></div><div data-media="audio" style="display:flex;justify-content:center"></div><div class="timer-wrap"><button data-action="timer" class="ghost">${f.timerRunning ? 'Pause timer' : f.remaining === 0 ? 'Restart 30s timer' : f.remaining === 30 ? 'Start 30s timer' : 'Resume timer'} · <span id="timerText">${f.remaining}</span>s</button><div class="timer-bar" role="progressbar" aria-label="${esc(game.final.name)} time remaining" aria-valuemin="0" aria-valuemax="30" aria-valuenow="${f.remaining}"><div class="timer-fill" style="width:${f.remaining / 30 * 100}%"></div></div></div>${f.stage === 'answer' ? `<div class="final-answer">${esc(game.final.answer || 'No response was entered.')}</div><div class="final-scores">${game.teams.filter(t => Object.hasOwn(f.wagers, t.id)).map(t => `<div class="final-team"><span>${esc(t.name)} · wager ${fmt(f.wagers[t.id])}</span><div class="row">${Object.hasOwn(f.results, t.id) ? `<span class="badge ${f.results[t.id] ? 'gold' : ''}">${f.results[t.id] ? 'Correct' : 'Incorrect'}</span>${button('Change', 'change-final', 'ghost small', `data-id="${t.id}"`)}` : button('✓ Right', 'final-right', 'correct', `data-id="${t.id}"`) + button('✕ Wrong', 'final-wrong', 'wrong', `data-id="${t.id}"`)}</div></div>`).join('')}</div>${button('See final standings →', 'finish-final', 'primary', Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id)) ? '' : 'disabled')}` : button('Reveal answer · R', 'final-reveal', 'primary')}</div></section>`;
   }
   function lockFinalWagers() {
     const f = finalData(),
@@ -2113,7 +2178,7 @@ main {
     clearInterval(timerInterval);
     let last = Date.now();
     timerInterval = setInterval(() => {
-      if (editMode || game.state.round !== 2) {
+      if (editMode || game.state.phase !== 'final') {
         clearInterval(timerInterval);
         return;
       }
@@ -2174,7 +2239,7 @@ main {
       await refreshEditorPanel();
     },
     'library': () => library(),
-    'help': () => openModal(`<div class="modal-head"><h2 id="dialogTitle">A good night starts here.</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="help-copy"><p><strong>1. Build your board.</strong> Name the categories, add clues and correct responses, and attach images or audio. A Daily Double lets one team choose a wager before seeing its clue. A Duel pits two teams against each other in a challenge; award the winner the cell value, optionally deducting it from the loser.</p><p><strong>2. Gather your teams.</strong> Turn Edit on and use Teams to add contestants and choose their colors. The sample game is ready to play.</p><p><strong>3. Host the show.</strong> Pick a value. Read the clue, let teams answer aloud, then award or deduct points. Reveal the correct response whenever you like. A correct answer closes the clue; wrong answers leave it open.</p><p><strong>4. Raise the stakes.</strong> Round two doubles the values. In Final Jeopardy, teams with positive scores wager in secret, then write or say their answers for the host to judge.</p><p>Click any score to adjust it. Right-click or long-press a board cell to reset it. <strong>Undo</strong> reverses scoring and clue changes. <strong>Esc</strong> closes a clue, <strong>R</strong> reveals, <strong>Space</strong> plays/pauses audio, and <strong>Ctrl/Cmd+Z</strong> undoes.</p><p>Games and media stay in this browser. Export a JSON file for backups or to move your game to another device. No internet connection is needed.</p></div>`),
+    'help': () => openModal(`<div class="modal-head"><h2 id="dialogTitle">A good night starts here.</h2>${button('✕', 'close-modal', 'modal-close', 'aria-label="Close dialog"')}</div><div class="help-copy"><p><strong>1. Build your board.</strong> Name the categories, add clues and correct responses, and attach images or audio. A Daily Double lets one team choose a wager before seeing its clue. A Duel pits two teams against each other in a challenge; award the winner the cell value, optionally deducting it from the loser.</p><p><strong>2. Gather your teams.</strong> Turn Edit on and use Teams to add contestants and choose their colors. The sample game is ready to play.</p><p><strong>3. Host the show.</strong> Pick a value. Read the clue, let teams answer aloud, then award or deduct points. Reveal the correct response whenever you like. A correct answer closes the clue; wrong answers leave it open.</p><p><strong>4. Raise the stakes.</strong> Set up 1–6 rounds with your own names and point multipliers in Edit. The optional final lets teams with positive scores wager in secret, then write or say their answers for the host to judge.</p><p>Click any score to adjust it. Right-click or long-press a board cell to reset it. <strong>Undo</strong> reverses scoring and clue changes. <strong>Esc</strong> closes a clue, <strong>R</strong> reveals, <strong>Space</strong> plays/pauses audio, and <strong>Ctrl/Cmd+Z</strong> undoes.</p><p>Games and media stay in this browser. Export a JSON file for backups or to move your game to another device. No internet connection is needed.</p></div>`),
     'fullscreen': async () => {
       try {
         if (document.fullscreenElement) {
@@ -2187,8 +2252,38 @@ main {
       }
     },
     'teams': () => teamsPanel(),
+    'select-round': (_, b) => goRound(b.dataset.round === 'final' ? 'final' : Number(b.dataset.round), false),
+    'add-round': () => {
+      if (!editMode || game.rounds.length >= 6) return;
+      const n = game.rounds.length + 1;
+      game.rounds.push(normalRound('Round ' + n, n));
+      setRound(n - 1, false);
+      game.state.history = [];
+      changed();
+      render();
+    },
+    'remove-round': () => {
+      if (!editMode || game.state.phase !== 'round' || game.rounds.length <= 1) return;
+      const r = game.state.round;
+      confirmPage('Remove this round?', `This removes “${game.rounds[r].name}” and all its categories and clues. Scores are kept.`, () => {
+        game.rounds.splice(r, 1);
+        setRound(Math.min(r, game.rounds.length - 1), false);
+        game.state.history = [];
+        delete game.state.finalSession;
+        changed();
+        render();
+      }, 'Remove round');
+    },
+    'toggle-final': () => {
+      game.final.enabled = !game.final.enabled;
+      if (game.state.finalSession) game.state.finalSession.timerRunning = false;
+      game.state.history = [];
+      changed();
+      render();
+      $('[data-action="toggle-final"]')?.focus();
+    },
     'add-category': () => {
-      if (game.state.round < 2 && game.rounds[game.state.round].categories.length < 8) {
+      if (game.state.phase === 'round' && game.rounds[game.state.round].categories.length < 8) {
         game.rounds[game.state.round].categories.push(category());
         game.state.history = [];
         delete game.state.active;
@@ -2316,7 +2411,7 @@ main {
     },
     'finish-final': () => {
       const f = finalData();
-      if (Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id))) goRound(3, false);
+      if (Object.keys(f.wagers).every(id => Object.hasOwn(f.results, id))) goRound('done', false);
     }
   };
   on(document, 'click', '[data-action]', (e, b) => {
@@ -2327,6 +2422,36 @@ main {
     game.title = b.value;
     $('.play-title').textContent = game.title || 'Untitled game';
     changed();
+  });
+  on(app, 'input', '[data-round-name]', (e, b) => {
+    const isFinal = game.state.phase === 'final';
+    const round = isFinal ? game.final : game.rounds[game.state.round];
+    round.name = b.value;
+    const tab = $(`[data-action="select-round"][data-round="${isFinal ? 'final' : game.state.round}"]`);
+    if (tab) tab.textContent = b.value;
+    $('.round-label').textContent = positionName();
+    changed();
+  });
+  on(app, 'change', '[data-round-name]', (e, b) => {
+    if (!b.value.trim()) {
+      b.value = game.state.phase === 'final' ? 'Final Jeopardy' : 'Round ' + (game.state.round + 1);
+      b.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+  });
+  on(app, 'change', '[data-round-multiplier]', (e, b) => {
+    const multiplier = Number(b.value), round = game.rounds[game.state.round];
+    if (!b.value.trim() || !Number.isInteger(multiplier) || multiplier < 1 || multiplier > 10) {
+      b.value = round.multiplier;
+      toast('Enter a whole-number multiplier from 1 to 10.');
+      return;
+    }
+    if (round.multiplier === multiplier) return;
+    round.multiplier = multiplier;
+    game.state.history = [];
+    delete game.state.active;
+    changed();
+    render();
+    $('[data-round-multiplier]')?.focus();
   });
   on(app, 'input', '[data-category]', (e, b) => {
     game.rounds[game.state.round].categories[Number(b.dataset.category)].name = b.value;
@@ -2407,9 +2532,6 @@ main {
       changed();
     }
   });
-  on(app, 'change', '#editRound', (e, b) => {
-    goRound(Number(b.value), false);
-  });
   on(app, 'input', '[data-final-wager]', (e, b) => {
     const f = finalData();
     const value = Number(b.value);
@@ -2489,9 +2611,9 @@ main {
       e.preventDefault();
       finishClue();
     } else if (e.key.toLowerCase() === 'r') {
-      if (game.state.active) reveal();else if (game.state.round === 2) revealFinal();
+      if (game.state.active) reveal();else if (game.state.phase === 'final') revealFinal();
     } else if (e.code === 'Space') {
-      const audio = $('audio', clueRoot) || (game.state.round === 2 ? $('audio', app) : null);
+      const audio = $('audio', clueRoot) || (game.state.phase === 'final' ? $('audio', app) : null);
       if (audio) {
         e.preventDefault();
         toggleAudio(audio);
